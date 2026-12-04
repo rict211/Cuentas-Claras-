@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5b4a">
+<title>Cuentas Claras</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f0;--card:#fbfcfa;--ink:#14231e;--mut:#5d6d66;--brand:#0f5b4a;--on:#fff;--ok:#1c7a4c;--bad:#b53a3a;--line:#d8e0da;--track:#e1e8e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--ok:#58c486;--bad:#ea8379;--line:#26362f;--track:#22312b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--ok:#58c486;--bad:#ea8379;--line:#26362f;--track:#22312b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:560px;margin:0 auto;padding:14px 16px 120px}
+h2,h3,.big{font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;margin:0}
+h2{font-size:1.55rem;margin:6px 0 12px}h3{font-size:1.1rem;margin:22px 0 8px}
+.mut,small{color:var(--mut)}small{font-size:.82rem}
+label{display:block;margin-top:12px;font-size:.9rem;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pri{width:100%;min-height:46px;margin-top:16px;border-radius:10px;background:var(--brand);color:var(--on);font-weight:700}
+.pri:disabled{opacity:.45;cursor:default}
+.sec{width:100%;min-height:42px;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav h2{text-transform:capitalize;margin:0}.nav button{font-size:1.6rem;width:44px;height:44px}
+.hero{margin:10px 0 4px}.hero .big{font-size:2.3rem;font-weight:700;line-height:1.1}
+.split{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:12px 0 8px;gap:2px}.split i{display:block;min-width:3px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--mut)}.leg b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.kv{display:flex;gap:16px;margin-top:8px}.kv div{flex:1}.kv small{display:block}
+.row{padding:12px 0 12px 12px;border-bottom:1px solid var(--line);border-left:4px solid var(--c)}
+.rh,.xr,.mv{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rh span,.mv span{font-variant-numeric:tabular-nums}
+.bar{height:7px;background:var(--track);border-radius:4px;margin:7px 0 5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--ok));border-radius:4px}.bar i.bad{background:var(--bad)}
+.okt{color:var(--ok);font-style:normal}.neg{color:var(--bad);font-style:normal}
+.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700}
+.warn{color:var(--bad);font-size:.88rem;margin:10px 0}.tvq{min-height:220px;margin:8px 0;border-radius:14px;overflow:hidden}.tvq iframe{display:block}
+.seg{display:flex;gap:6px;margin-top:12px}.seg button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;font-size:.88rem}.seg button.on{background:var(--brand);color:var(--on);border-color:var(--brand);font-weight:700}
+.panel{border-top:2px solid var(--ink);margin-top:20px;padding-top:4px}
+.xr{padding:6px 0}.xr span{flex:1}.xr input{width:78px;margin:0;text-align:right}.xr b{width:92px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mv{padding:10px 0;border-bottom:1px solid var(--line)}.mv>div{flex:1}.mv small{display:block}.mv button{font-size:1.3rem;width:40px;height:40px;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink)}.chk input{width:22px;height:22px;margin:0}
+textarea{height:90px;font-size:12px}
+.cg{border-bottom:1px solid var(--line);padding:10px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips span{border:1px solid var(--line);border-radius:14px;padding:2px 4px 2px 10px;font-size:.85rem}.chips button{width:26px;height:26px;color:var(--mut)}.add{display:flex;gap:8px;align-items:flex-end}.add .sec{width:auto;margin:0;padding:0 14px}.add input{margin:0}.two{display:flex;gap:8px}.two select{margin:0}.rt{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.rt label{margin:4px 0}.cal{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:560px;margin:0 auto;background:var(--card);border-top:2px solid var(--ink);padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}.dsp{text-align:right;min-height:64px}.dsp small{display:block;min-height:1.2em;word-break:break-all}.dsp div{font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;font-size:1.9rem;font-weight:700}.cg4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cg4 button{min-height:46px;border:1px solid var(--line);border-radius:10px;font-size:1.1rem}.cg4 .op{background:var(--track)}details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:52px;font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;font-weight:700;font-size:1.05rem}summary::-webkit-details-marker{display:none}summary::after{content:"▾";color:var(--mut);transition:transform .15s}details[open]>summary::after{transform:rotate(180deg)}summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}details>div{padding-bottom:14px}.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;max-width:110px;min-height:50px;font-size:.78rem;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}.tabs span{font-size:1.25rem;line-height:1}.tabs button.on{color:var(--brand);font-weight:700}
+:root{--glow:#d9ebe2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#16302a}}
+:root[data-theme="dark"]{--glow:#16302a}
+body{background:radial-gradient(120% 55% at 50% -8%,var(--glow),var(--bg) 70%) no-repeat,var(--bg);min-height:100vh}
+#app{padding-bottom:140px}
+.nav button{background:var(--card);border:1px solid var(--line);border-radius:50%;width:42px;height:42px;font-size:1.4rem;line-height:1}.nav h2{font-size:1.25rem}
+.hero{background:linear-gradient(150deg,#14735d,#082e26);color:#fff;border-radius:26px;padding:20px 20px 18px;margin:14px 0 6px;box-shadow:0 14px 30px -12px rgba(8,46,38,.55);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero small,.hero .leg{color:rgba(255,255,255,.74)}.hero .big{font-size:2.6rem;letter-spacing:-.02em}.hero .split{height:14px;margin:14px 0 10px}
+.hero .kv{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}.hero .neg{color:#ffb4a8}
+.row{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rh b{display:flex;align-items:center}.ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;margin-right:9px;font-size:1rem;background:var(--track)}
+.bar{height:9px;border-radius:5px}.bar i{animation:grow .8s cubic-bezier(.2,.8,.2,1)}@keyframes grow{from{width:0}}
+.pri{background:linear-gradient(150deg,#14735d,#0b4a3c);color:#fff;border-radius:14px;min-height:52px;box-shadow:0 8px 18px -8px rgba(11,74,60,.7);transition:transform .12s}
+.pri:active,.sec:active,.seg button:active{transform:scale(.97)}.sec{border-radius:12px}
+.seg{background:var(--track);padding:4px;border-radius:14px;gap:4px}.seg button{border:0;border-radius:11px}.seg button.on{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+input,select,textarea{border-radius:14px;padding:12px 14px}
+.tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:540px;margin:0 auto;border:1px solid var(--line);border-radius:24px;padding:6px;box-shadow:0 12px 30px -8px rgba(0,0,0,.28)}
+.tabs button{border-radius:16px}.tabs button.on:not(.fab){background:var(--track)}
+.tabs button.fab{flex:0 0 60px;max-width:60px;min-height:60px;height:60px;margin-top:-30px;border-radius:50%;background:linear-gradient(150deg,#14735d,#0b4a3c);color:#fff;font-size:0;justify-content:center;box-shadow:0 10px 22px -6px rgba(11,74,60,.8);border:4px solid var(--bg)}.fab span{font-size:1.9rem}
+.hi{text-align:center;padding:30px 6px 8px}.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 14px;display:grid;place-items:center;font-size:2.3rem;background:linear-gradient(150deg,#14735d,#082e26);box-shadow:0 14px 28px -10px rgba(8,46,38,.6)}.logo.sm{width:44px;height:44px;border-radius:14px;font-size:1.4rem;margin:0}
+.hi h1{font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;font-size:2.1rem;margin:0}.hi p{color:var(--mut);margin:4px 0 14px}
+.hi ul{list-style:none;padding:0;margin:0 auto;max-width:330px;text-align:left}.hi li{padding:6px 0 6px 26px;position:relative}.hi li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+.about{display:flex;gap:12px;align-items:center;margin-top:22px}.about small{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.plans{display:grid;gap:12px;margin:12px 0}.pl{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;position:relative}.pl.pro{border:2px solid #14735d;box-shadow:0 12px 26px -14px rgba(11,74,60,.6)}.pl h3{margin:0}.pr{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.9rem;font-weight:700;margin:4px 0 8px}.pr small{font-size:.8rem;font-weight:400;color:var(--mut)}.pl ul{list-style:none;padding:0;margin:0}.pl li{padding:5px 0 5px 24px;position:relative;font-size:.92rem}.pl li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}.bdg{position:absolute;right:16px;top:16px;background:#14735d;color:#fff;border-radius:10px;padding:2px 10px;font-size:.75rem;font-weight:700}.plancard{width:100%;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(150deg,#14735d,#082e26);color:#fff;border-radius:18px;padding:16px;margin-bottom:6px;text-align:left}a.pri{display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style></head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+</nav>
+<script>
+const D={en:{
+"Ej.: Servicios públicos (energía) (agua)":"E.g.: Utilities (power) (water)","Guardar cambios":"Save changes","Planes":"Plans","Gratis":"Free","Plan Pro activo":"Pro plan active","Ver planes":"See plans","Tengo un código":"I have a code","Activar Pro":"Activate Pro","Código no válido":"Invalid code","¡Pro activado! Gracias":"Pro activated! Thank you","Comprar Pro":"Buy Pro","La compra estará disponible pronto.":"Purchase will be available soon.","Es una función del plan Pro.":"This is a Pro feature.","Llegaste al límite del plan Gratis.":"You reached the Free plan limit.","pago único":"one-time payment","Quitar licencia":"Remove license","+{0} sugerencias más con Pro":"+{0} more suggestions with Pro","Reparto por porcentajes y progreso":"Percentage split and progress","Registro de movimientos y calculadora":"Entries and calculator","Cuentas básicas y balance general":"Basic accounts and balance sheet","Hasta 2 categorías propias y 3 subcategorías":"Up to 2 custom categories and 3 subcategories","Copia de seguridad de tus datos":"Backup of your data","3 idiomas y 11 monedas":"3 languages and 11 currencies","Todo lo de Gratis":"Everything in Free","Categorías y subcategorías ilimitadas":"Unlimited categories and subcategories","Cuentas personalizadas":"Custom accounts","Convertidor de divisas y segunda moneda":"Currency converter and second currency","Dinero extra: reparto en un toque":"Extra money: split in one tap","Todas las sugerencias para reforzar y recortar":"All suggestions to strengthen and trim","Tu dinero con propósito":"Money with purpose","Reparte tu ingreso en segundos":"Split your income in seconds","Metas de ahorro, inversión y fondo de emergencia":"Savings, investing and emergency fund goals","Privado: tus datos se quedan en tu teléfono":"Private: your data stays on your phone","Tus datos son tuyos":"Your data stays yours","Categorías de ingreso":"Income categories","Nueva categoría de ingreso":"New income category","Categoría de ingreso":"Income category","Sueldo":"Salary","Ganancias extra":"Extra earnings","Otros ingresos":"Other income","Sugerencias":"Suggestions","Calculadora":"Calculator","Usar resultado":"Use result","Cerrar":"Close","Cuenta":"Account","Cuentas":"Accounts","Balance general":"Balance sheet","Activos":"Assets","Pasivos":"Liabilities","Total pasivos":"Total liabilities","Los aportes a Fondo, Inversión y Liquidez salen de tus cuentas y pasan a esos saldos.":"Deposits to Fund, Investing and Cash leave your accounts and move to those balances.","Efectivo":"Cash","Cuenta bancaria":"Bank account","Cuenta de ahorros":"Savings account","Tarjeta de crédito":"Credit card","Activo":"Asset","Pasivo":"Liability","Nueva cuenta":"New account","Saldo inicial":"Starting balance","En cuentas de tipo pasivo (como una tarjeta), un gasto aumenta la deuda y un ingreso la reduce.":"On liability accounts (like a card), an expense raises the debt and income lowers it.","Disminuye {0}: gastaste {1} ({2} de tu ingreso) y tu plan es {3}. Recorta ahí y lleva la diferencia a ahorro e inversión.":"Cut back on {0}: you spent {1} ({2} of your income) and your plan is {3}. Trim there and move the difference to savings and investing.","Refuerza {0}: te faltan {1} para tu meta del mes.":"Strengthen {0}: you’re {1} short of this month’s goal.","Prioriza el ahorro y la inversión a largo plazo: apartaste {0} de {1} este mes. Págate primero: aparta ese monto apenas recibas tu ingreso.":"Prioritize saving and long-term investing: you set aside {0} of {1} this month. Pay yourself first: set that amount aside as soon as income arrives.","¡Buen ritmo! Ya cumpliste tu ahorro e inversión del mes. Mantén la constancia: el largo plazo es lo que más pesa.":"Great pace! You’ve met this month’s saving and investing. Stay consistent: the long term matters most.","Cancelar edición":"Cancel editing","Editar":"Edit","Editar movimiento":"Edit entry","Detalle":"Detail","Idioma y divisas":"Language and currency","Ingreso y porcentajes":"Income and percentages","Resumen":"Summary","Registrar":"Add","Progreso":"Progress","Divisas":"Currency","Ajustes":"Settings",
+"Diezmo":"Tithe","Dar":"Giving","Fondo de emergencia":"Emergency fund","Inversión":"Investing","Deudas":"Debt","Gastos fijos":"Fixed expenses","Formación":"Learning","Ocio":"Leisure","Liquidez":"Cash on hand",
+"Lo primero que apartas":"What you set aside first","Ofrendas y ayuda a otros":"Gifts and help for others","Tu red de seguridad":"Your safety net","Largo plazo: acciones, ETFs, BTC":"Long term: stocks, ETFs, BTC","Cuotas para quedar en cero":"Payments to reach zero","Vivienda, comida, servicios":"Housing, food, utilities","Cursos y libros":"Courses and books","Disfrutar sin culpa":"Enjoy it guilt-free","Efectivo disponible":"Cash available",
+"Con deuda":"With debt","Sin deuda":"Debt-free","Equilibrado":"Balanced","Personalizado":"Custom",
+"Tu ingreso, repartido":"Your income, split","Registrado":"Recorded","Asignado":"Assigned","Sin asignar":"Unassigned","Plan contra realidad":"Plan vs. actual","{0} de {1}":"{0} of {1}",
+"Meta cumplida":"Goal met","Faltan {0}":"{0} to go","Te quedan {0}":"{0} left","Excedido por {0}":"Over by {0}",
+"Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Your percentages add up to {0}. Adjust them in Settings to reach 100%.",
+"Empecemos":"Let’s start","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Your budget is stored only on this device. Pick your language, currency, monthly income and a starting point.",
+"Idioma":"Language","Moneda":"Currency","Ingreso mensual":"Monthly income","Escribe tu ingreso mensual para continuar.":"Enter your monthly income to continue.","Crear mi presupuesto":"Create my budget",
+"Gasto o aporte":"Expense or deposit","Ingreso":"Income","Categoría":"Category","Subcategoría":"Subcategory","Sin subcategoría":"None","Monto":"Amount","Nota (opcional)":"Note (optional)","Fecha":"Date","Guardar movimiento":"Save entry","Movimientos de {0}":"Entries for {0}","Aún no hay movimientos este mes. Registra tu primer ingreso o gasto.":"No entries this month yet. Add your first income or expense.","Borrar":"Delete",
+"Dinero extra":"Extra money","¿Llegó un bono o una ganancia? Repártelo y regístralo con un toque.":"Got a bonus or extra earnings? Split it and record it in one tap.","Suma {0}":"Total {0}","Registrar el reparto":"Record the split",
+"Mi progreso":"My progress","Cubre {0} de {1} meses de gastos fijos":"Covers {0} of {1} months of fixed expenses"," · ¡meta lograda!":" · goal reached!"," · lo completas en {0} meses con tu aporte":" · done in {0} months at your pace",
+"Deuda pendiente":"Outstanding debt","¡Deuda pagada!":"Debt paid off!","Con tu cuota de {0} terminas en {1} meses, sin contar intereses":"With your {0} payment you finish in {1} months, before interest","Asigna un porcentaje a Deudas para ver el plazo":"Give Debt a percentage to see the timeline",
+"Mis activos":"My assets","Total activos":"Total assets","Patrimonio neto":"Net worth","Se calcula con tus saldos iniciales (Ajustes) más lo que registres en Fondo, Inversión, Liquidez y Deudas.":"Based on your starting balances (Settings) plus what you record under Fund, Investing, Cash and Debt.",
+"Punto de partida":"Starting point","Porcentajes":"Percentages","Gastos fijos como monto fijo; la liquidez recibe lo que sobra":"Fixed expenses as a set amount; cash on hand gets the rest","Monto de gastos fijos":"Fixed expenses amount","Metas y saldos iniciales":"Goals and starting balances","Meses de gastos fijos que quieres en tu fondo":"Months of fixed expenses for your fund","Fondo de emergencia actual":"Current emergency fund","Inversiones actuales":"Current investments","Liquidez actual":"Current cash","Deuda total que quieres pagar":"Total debt to pay off",
+"Categorías y subcategorías":"Categories and subcategories","Nueva categoría":"New category","Tipo":"Type","Meta":"Goal","Límite":"Limit","Agregar":"Add","Nueva subcategoría":"New subcategory",
+"Tus datos":"Your data","Todo se guarda solo en este dispositivo. Para pasarlo a otro, genera una copia y pégala allá.":"Everything is stored only on this device. To move it, generate a backup and paste it there.","Aquí aparece tu copia de seguridad":"Your backup appears here","Generar copia de seguridad":"Generate backup","Restaurar desde el texto":"Restore from text","Tema: {0}":"Theme: {0}","automático":"auto","claro":"light","oscuro":"dark","Borrar todos mis datos":"Delete all my data","¿Seguro? Toca otra vez para borrar todo":"Sure? Tap again to delete everything","Orientación general, no asesoría financiera personalizada.":"General guidance, not personalized financial advice.",
+"Segunda moneda (opcional)":"Second currency (optional)","Ninguna":"None",
+"Convertidor de divisas":"Currency converter","Tasas por 1 USD":"Rates per 1 USD","Tasas de referencia aproximadas del {0}. Edítalas a mano o intenta actualizarlas.":"Approximate reference rates from {0}. Edit them by hand or try updating.","Actualizar tasas en vivo":"Update live rates","No se pudo conectar a las tasas en vivo desde esta página. Edita las tasas a mano.":"Live rates can’t be reached from this page. Edit the rates by hand.","Tasas actualizadas.":"Rates updated.","Cotización en vivo · TradingView":"Live quote · TradingView","Tasas en vivo, actualizadas: {0}":"Live rates, updated: {0}","Actualizar automáticamente cada minuto":"Update automatically every minute","Actualizar ahora":"Update now","Sin conexión: se usan las últimas tasas guardadas.":"Offline: using the last saved rates.","El gráfico es de TradingView. La conversión usa tasas de mercado que se actualizan cada minuto; puede haber pequeñas diferencias.":"Chart by TradingView. The conversion uses market rates updated every minute; small differences are possible.","Ver en TradingView":"View on TradingView","No se pudo cargar TradingView desde esta página. Usa el enlace para verla.":"TradingView can’t load on this page. Use the link to see it.","Mes anterior":"Previous month","Mes siguiente":"Next month","Porcentaje de {0}":"{0} percentage"},
+pt:{
+"Ej.: Servicios públicos (energía) (agua)":"Ex.: Serviços públicos (energia) (água)","Guardar cambios":"Salvar alterações","Planes":"Planos","Gratis":"Grátis","Plan Pro activo":"Plano Pro ativo","Ver planes":"Ver planos","Tengo un código":"Tenho um código","Activar Pro":"Ativar Pro","Código no válido":"Código inválido","¡Pro activado! Gracias":"Pro ativado! Obrigado","Comprar Pro":"Comprar Pro","La compra estará disponible pronto.":"A compra estará disponível em breve.","Es una función del plan Pro.":"Este é um recurso do plano Pro.","Llegaste al límite del plan Gratis.":"Você atingiu o limite do plano Grátis.","pago único":"pagamento único","Quitar licencia":"Remover licença","+{0} sugerencias más con Pro":"+{0} sugestões a mais com o Pro","Reparto por porcentajes y progreso":"Divisão por porcentagens e progresso","Registro de movimientos y calculadora":"Lançamentos e calculadora","Cuentas básicas y balance general":"Contas básicas e balanço geral","Hasta 2 categorías propias y 3 subcategorías":"Até 2 categorias próprias e 3 subcategorias","Copia de seguridad de tus datos":"Backup dos seus dados","3 idiomas y 11 monedas":"3 idiomas e 11 moedas","Todo lo de Gratis":"Tudo do Grátis","Categorías y subcategorías ilimitadas":"Categorias e subcategorias ilimitadas","Cuentas personalizadas":"Contas personalizadas","Convertidor de divisas y segunda moneda":"Conversor de moedas e segunda moeda","Dinero extra: reparto en un toque":"Dinheiro extra: divisão em um toque","Todas las sugerencias para reforzar y recortar":"Todas as sugestões para reforçar e cortar","Tu dinero con propósito":"Seu dinheiro com propósito","Reparte tu ingreso en segundos":"Divida sua renda em segundos","Metas de ahorro, inversión y fondo de emergencia":"Metas de poupança, investimento e fundo de emergência","Privado: tus datos se quedan en tu teléfono":"Privado: seus dados ficam no seu celular","Tus datos son tuyos":"Seus dados são seus","Categorías de ingreso":"Categorias de renda","Nueva categoría de ingreso":"Nova categoria de renda","Categoría de ingreso":"Categoria de renda","Sueldo":"Salário","Ganancias extra":"Ganhos extras","Otros ingresos":"Outras rendas","Sugerencias":"Sugestões","Calculadora":"Calculadora","Usar resultado":"Usar resultado","Cerrar":"Fechar","Cuenta":"Conta","Cuentas":"Contas","Balance general":"Balanço geral","Activos":"Ativos","Pasivos":"Passivos","Total pasivos":"Total de passivos","Los aportes a Fondo, Inversión y Liquidez salen de tus cuentas y pasan a esos saldos.":"Os aportes a Fundo, Investimento e Liquidez saem das suas contas e vão para esses saldos.","Efectivo":"Dinheiro","Cuenta bancaria":"Conta bancária","Cuenta de ahorros":"Conta poupança","Tarjeta de crédito":"Cartão de crédito","Activo":"Ativo","Pasivo":"Passivo","Nueva cuenta":"Nova conta","Saldo inicial":"Saldo inicial","En cuentas de tipo pasivo (como una tarjeta), un gasto aumenta la deuda y un ingreso la reduce.":"Em contas de passivo (como um cartão), um gasto aumenta a dívida e uma renda a reduz.","Disminuye {0}: gastaste {1} ({2} de tu ingreso) y tu plan es {3}. Recorta ahí y lleva la diferencia a ahorro e inversión.":"Reduza {0}: você gastou {1} ({2} da sua renda) e seu plano é {3}. Corte aí e leve a diferença para poupança e investimento.","Refuerza {0}: te faltan {1} para tu meta del mes.":"Reforce {0}: faltam {1} para a meta do mês.","Prioriza el ahorro y la inversión a largo plazo: apartaste {0} de {1} este mes. Págate primero: aparta ese monto apenas recibas tu ingreso.":"Priorize a poupança e o investimento de longo prazo: você separou {0} de {1} neste mês. Pague-se primeiro: separe esse valor assim que receber.","¡Buen ritmo! Ya cumpliste tu ahorro e inversión del mes. Mantén la constancia: el largo plazo es lo que más pesa.":"Bom ritmo! Você já cumpriu a poupança e o investimento do mês. Mantenha a constância: o longo prazo é o que mais pesa.","Cancelar edición":"Cancelar edição","Editar":"Editar","Editar movimiento":"Editar lançamento","Detalle":"Detalhe","Idioma y divisas":"Idioma e moedas","Ingreso y porcentajes":"Renda e porcentagens","Resumen":"Resumo","Registrar":"Registrar","Progreso":"Progresso","Divisas":"Câmbio","Ajustes":"Ajustes",
+"Diezmo":"Dízimo","Dar":"Doar","Fondo de emergencia":"Fundo de emergência","Inversión":"Investimento","Deudas":"Dívidas","Gastos fijos":"Gastos fixos","Formación":"Formação","Ocio":"Lazer","Liquidez":"Liquidez",
+"Lo primero que apartas":"O primeiro que você separa","Ofrendas y ayuda a otros":"Ofertas e ajuda a outros","Tu red de seguridad":"Sua rede de segurança","Largo plazo: acciones, ETFs, BTC":"Longo prazo: ações, ETFs, BTC","Cuotas para quedar en cero":"Parcelas para zerar","Vivienda, comida, servicios":"Moradia, comida, contas","Cursos y libros":"Cursos e livros","Disfrutar sin culpa":"Aproveitar sem culpa","Efectivo disponible":"Dinheiro disponível",
+"Con deuda":"Com dívida","Sin deuda":"Sem dívida","Equilibrado":"Equilibrado","Personalizado":"Personalizado",
+"Tu ingreso, repartido":"Sua renda, dividida","Registrado":"Registrado","Asignado":"Atribuído","Sin asignar":"Não atribuído","Plan contra realidad":"Plano vs. realidade","{0} de {1}":"{0} de {1}",
+"Meta cumplida":"Meta cumprida","Faltan {0}":"Faltam {0}","Te quedan {0}":"Restam {0}","Excedido por {0}":"Excedido em {0}",
+"Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Suas porcentagens somam {0}. Ajuste-as em Ajustes para chegar a 100%.",
+"Empecemos":"Vamos começar","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Seu orçamento fica salvo apenas neste dispositivo. Escolha idioma, moeda, renda mensal e um ponto de partida.",
+"Idioma":"Idioma","Moneda":"Moeda","Ingreso mensual":"Renda mensal","Escribe tu ingreso mensual para continuar.":"Digite sua renda mensal para continuar.","Crear mi presupuesto":"Criar meu orçamento",
+"Gasto o aporte":"Gasto ou aporte","Ingreso":"Renda","Categoría":"Categoria","Subcategoría":"Subcategoria","Sin subcategoría":"Nenhuma","Monto":"Valor","Nota (opcional)":"Nota (opcional)","Fecha":"Data","Guardar movimiento":"Salvar lançamento","Movimientos de {0}":"Lançamentos de {0}","Aún no hay movimientos este mes. Registra tu primer ingreso o gasto.":"Ainda não há lançamentos neste mês. Registre sua primeira renda ou gasto.","Borrar":"Apagar",
+"Dinero extra":"Dinheiro extra","¿Llegó un bono o una ganancia? Repártelo y regístralo con un toque.":"Recebeu um bônus ou ganho extra? Divida e registre com um toque.","Suma {0}":"Soma {0}","Registrar el reparto":"Registrar a divisão",
+"Mi progreso":"Meu progresso","Cubre {0} de {1} meses de gastos fijos":"Cobre {0} de {1} meses de gastos fixos"," · ¡meta lograda!":" · meta alcançada!"," · lo completas en {0} meses con tu aporte":" · você completa em {0} meses com seu aporte",
+"Deuda pendiente":"Dívida pendente","¡Deuda pagada!":"Dívida quitada!","Con tu cuota de {0} terminas en {1} meses, sin contar intereses":"Com sua parcela de {0} você termina em {1} meses, sem juros","Asigna un porcentaje a Deudas para ver el plazo":"Dê uma porcentagem a Dívidas para ver o prazo",
+"Mis activos":"Meus ativos","Total activos":"Total de ativos","Patrimonio neto":"Patrimônio líquido","Se calcula con tus saldos iniciales (Ajustes) más lo que registres en Fondo, Inversión, Liquidez y Deudas.":"Calculado com seus saldos iniciais (Ajustes) mais o que você registrar em Fundo, Investimento, Liquidez e Dívidas.",
+"Punto de partida":"Ponto de partida","Porcentajes":"Porcentagens","Gastos fijos como monto fijo; la liquidez recibe lo que sobra":"Gastos fixos como valor fixo; a liquidez recebe o que sobra","Monto de gastos fijos":"Valor dos gastos fixos","Metas y saldos iniciales":"Metas e saldos iniciais","Meses de gastos fijos que quieres en tu fondo":"Meses de gastos fixos no seu fundo","Fondo de emergencia actual":"Fundo de emergência atual","Inversiones actuales":"Investimentos atuais","Liquidez actual":"Liquidez atual","Deuda total que quieres pagar":"Dívida total a pagar",
+"Categorías y subcategorías":"Categorias e subcategorias","Nueva categoría":"Nova categoria","Tipo":"Tipo","Meta":"Meta","Límite":"Limite","Agregar":"Adicionar","Nueva subcategoría":"Nova subcategoria",
+"Tus datos":"Seus dados","Todo se guarda solo en este dispositivo. Para pasarlo a otro, genera una copia y pégala allá.":"Tudo fica salvo apenas neste dispositivo. Para levar a outro, gere um backup e cole lá.","Aquí aparece tu copia de seguridad":"Seu backup aparece aqui","Generar copia de seguridad":"Gerar backup","Restaurar desde el texto":"Restaurar do texto","Tema: {0}":"Tema: {0}","automático":"automático","claro":"claro","oscuro":"escuro","Borrar todos mis datos":"Apagar todos os meus dados","¿Seguro? Toca otra vez para borrar todo":"Tem certeza? Toque de novo para apagar tudo","Orientación general, no asesoría financiera personalizada.":"Orientação geral, não consultoria financeira personalizada.",
+"Segunda moneda (opcional)":"Segunda moeda (opcional)","Ninguna":"Nenhuma",
+"Convertidor de divisas":"Conversor de moedas","Tasas por 1 USD":"Taxas por 1 USD","Tasas de referencia aproximadas del {0}. Edítalas a mano o intenta actualizarlas.":"Taxas de referência aproximadas de {0}. Edite à mão ou tente atualizar.","Actualizar tasas en vivo":"Atualizar taxas ao vivo","No se pudo conectar a las tasas en vivo desde esta página. Edita las tasas a mano.":"Não foi possível acessar as taxas ao vivo desta página. Edite as taxas à mão.","Tasas actualizadas.":"Taxas atualizadas.","Cotización en vivo · TradingView":"Cotação ao vivo · TradingView","Tasas en vivo, actualizadas: {0}":"Taxas ao vivo, atualizadas: {0}","Actualizar automáticamente cada minuto":"Atualizar automaticamente a cada minuto","Actualizar ahora":"Atualizar agora","Sin conexión: se usan las últimas tasas guardadas.":"Sem conexão: usando as últimas taxas salvas.","El gráfico es de TradingView. La conversión usa tasas de mercado que se actualizan cada minuto; puede haber pequeñas diferencias.":"Gráfico do TradingView. A conversão usa taxas de mercado atualizadas a cada minuto; pode haver pequenas diferenças.","Ver en TradingView":"Ver no TradingView","No se pudo cargar TradingView desde esta página. Usa el enlace para verla.":"Não foi possível carregar o TradingView nesta página. Use o link para vê-la.","Mes anterior":"Mês anterior","Mes siguiente":"Próximo mês","Porcentaje de {0}":"Porcentagem de {0}"}};
+const DEF=[
+{id:"diezmo",n:"Diezmo",k:"m",col:"#7b5ea7",h:"Lo primero que apartas"},
+{id:"dar",n:"Dar",k:"m",col:"#c2528b",h:"Ofrendas y ayuda a otros"},
+{id:"fondo",n:"Fondo de emergencia",k:"m",col:"#1f7a8c",h:"Tu red de seguridad"},
+{id:"inv",n:"Inversión",k:"m",col:"#2e7d32",h:"Largo plazo: acciones, ETFs, BTC"},
+{id:"deuda",n:"Deudas",k:"m",col:"#c0392b",h:"Cuotas para quedar en cero"},
+{id:"fijos",n:"Gastos fijos",k:"l",col:"#5c6b73",h:"Vivienda, comida, servicios"},
+{id:"form",n:"Formación",k:"m",col:"#d98e04",h:"Cursos y libros"},
+{id:"ocio",n:"Ocio",k:"l",col:"#3d7be0",h:"Disfrutar sin culpa"},
+{id:"liq",n:"Liquidez",k:"m",col:"#8a9a5b",h:"Efectivo disponible"}];
+const PRE={
+deuda:{n:"Con deuda",p:{diezmo:10,dar:5,fondo:20,inv:20,deuda:20,fijos:10,form:0,ocio:10,liq:5}},
+libre:{n:"Sin deuda",p:{diezmo:10,dar:5,fondo:20,inv:20,deuda:0,fijos:20,form:10,ocio:10,liq:5}},
+base:{n:"Equilibrado",p:{diezmo:10,dar:0,fondo:10,inv:10,deuda:10,fijos:50,form:0,ocio:10,liq:0}}};
+const XP={diezmo:10,dar:5,fondo:20,ocio:10,inv:30,liq:15,form:10};
+const CURS=["USD","COP","EUR","GBP","MXN","PEN","BRL","CLP","ARS","CAD","BOB"],LANGS={es:"Español",en:"English",pt:"Português"},PAL=["#e76f51","#2a9d8f","#9b5de5","#f4a261","#577590","#43aa8b"];
+const RT={d:"2026-11-17",r:{USD:1,COP:3307.6,EUR:0.909,GBP:0.7585,MXN:18.1,PEN:3.408,BRL:5.15,CLP:925,ARS:1490,CAD:1.396,BOB:6.85}};
+const KEY="mp_v1";
+const IC={diezmo:"🙏",dar:"🤝",fondo:"🛟",inv:"📈",deuda:"💳",fijos:"🏠",form:"🎓",ocio:"🎉",liq:"💧"};
+const hello=()=>`<div class="hi"><div class="logo">🌱</div><h1>Cuentas Claras</h1><p>${t("Tu dinero con propósito")}</p><ul><li>${t("Reparte tu ingreso en segundos")}</li><li>${t("Metas de ahorro, inversión y fondo de emergencia")}</li><li>${t("Privado: tus datos se quedan en tu teléfono")}</li></ul></div>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nl=(navigator.language||"es").slice(0,2);
+const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"libre",p:{...PRE.libre.p},fOn:0,fix:0,gm:12,ini:{fondo:0,inv:0,liq:0,deuda:0},tx:[],ex:{a:0,p:{...XP}},th:"",cats:DEF.map(c=>({...c,d:1,sub:[]})),ic:[{id:"i1",n:"Sueldo",d:1},{id:"i2",n:"Ganancias extra",d:1},{id:"i3",n:"Otros ingresos",d:1}],acc:[{id:"efe",n:"Efectivo",t:"a",b:0,d:1},{id:"ban",n:"Cuenta bancaria",t:"a",b:0,d:1},{id:"aho",n:"Cuenta de ahorros",t:"a",b:0,d:1},{id:"tar",n:"Tarjeta de crédito",t:"p",b:0,d:1}],rt:JSON.parse(JSON.stringify(RT))});
+let S=fresh();
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Todo gratis: todas las funciones desbloqueadas. Para volver al modelo Pro, pon TODO_GRATIS=0.
+const TODO_GRATIS=1;
+let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
+if(S.th)document.documentElement.dataset.theme=S.th;
+const t=k=>(D[S.lang]&&D[S.lang][k])||k;
+const f=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const FM={};
+const fm=c=>{const k=S.lang+c;return FM[k]=FM[k]||new Intl.NumberFormat(S.lang,{style:"currency",currency:c,maximumFractionDigits:2})};
+const m$=x=>fm(S.cur).format(x||0);
+const conv=(x,a,b)=>x/(S.rt.r[a]||1)*(S.rt.r[b]||1);
+const pc=x=>(+x.toFixed(1)).toString().replace(".",S.lang==="en"?".":",")+"%";
+const cat=id=>S.cats.find(c=>c.id===id);
+const nm=c=>c?(c.d?t(c.n):esc(c.n)):"—";
+function eff(){const p={};S.cats.forEach(c=>p[c.id]=S.p[c.id]||0);if(S.fOn&&S.inc>0){p.fijos=S.fix/S.inc*100;let o=0;for(const c of S.cats)if(c.id!=="liq")o+=p[c.id]||0;p.liq=Math.max(0,100-o)}return p}
+const sum=(id,g)=>S.tx.filter(x=>x.t==="out"&&x.c===id&&(!g||g(x))).reduce((a,x)=>a+x.a,0);
+const inM=x=>x.d.slice(0,7)===M;
+const labM=()=>{const [y,m]=M.split("-");return new Date(y,m-1,1).toLocaleDateString(S.lang,{month:"long",year:"numeric"})};
+const curOpts=(v,none)=>(none?`<option value="">${t("Ninguna")}</option>`:"")+CURS.map(c=>`<option ${c===v?"selected":""}>${c}</option>`).join("");
+const langOpts=()=>Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===S.lang?"selected":""}>${v}</option>`).join("");
+
+function setup(){return `<div class="panel"><h3>${t("Empecemos")}</h3><p class="mut">${t("Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.")}</p>
+<label>${t("Idioma")}<select data-k="lang">${langOpts()}</select></label>
+<label>${t("Moneda")}<select data-k="cur">${curOpts(S.cur)}</select></label>
+<label>${t("Ingreso mensual")}<input type="number" inputmode="decimal" data-k="inc" value="${S.inc||""}" placeholder="0"></label>
+<div class="seg">${Object.entries(PRE).map(([k,v])=>`<button data-a="pre" data-v="${k}" class="${S.pre===k?"on":""}">${t(v.n)}</button>`).join("")}</div>
+${NOTE?`<p class="warn">${t("Escribe tu ingreso mensual para continuar.")}</p>`:""}
+<button class="pri" data-a="go">${t("Crear mi presupuesto")}</button></div>`}
+
+function vRes(){
+ const p=eff(),nav=`<div class="nav"><button data-a="mm" data-v="-1" aria-label="${t("Mes anterior")}">‹</button><h2>${labM()}</h2><button data-a="mm" data-v="1" aria-label="${t("Mes siguiente")}">›</button></div>`;
+ if(!S.done)return hello()+setup();
+ const mt=S.tx.filter(inM),inc=mt.filter(x=>x.t==="in").reduce((a,x)=>a+x.a,0),out=mt.filter(x=>x.t==="out").reduce((a,x)=>a+x.a,0),base=inc||S.inc,act=S.cats.filter(c=>p[c.id]>0);
+ const alt=S.cur2&&S.cur2!==S.cur?`<small>≈ ${fm(S.cur2).format(conv(base,S.cur,S.cur2))}</small>`:"";
+ let h=nav+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="big">${m$(base)}</div>${alt}
+ <div class="split" role="img">${act.map(c=>`<i style="flex:${p[c.id]};background:${c.col}"></i>`).join("")}</div>
+ <div class="leg">${act.map(c=>`<span><b style="background:${c.col}"></b>${nm(c)} ${pc(p[c.id])}</span>`).join("")}</div>
+ <div class="kv"><div><small>${t("Registrado")}</small>${m$(inc)}</div><div><small>${t("Asignado")}</small>${m$(out)}</div><div><small>${t("Sin asignar")}</small><span class="${base-out<0?"neg":""}">${m$(base-out)}</span></div></div></div>${incS(mt)}<h3>${t("Plan contra realidad")}</h3>`;
+ for(const c of act){const pl=p[c.id]/100*S.inc,re=sum(c.id,inM),ok=c.k==="m"?re>=pl-.005:re<=pl+.005,w=pl>0?Math.min(100,re/pl*100):0;
+  const st=c.k==="m"?(ok?t("Meta cumplida"):f("Faltan {0}",m$(pl-re))):(ok?f("Te quedan {0}",m$(pl-re)):f("Excedido por {0}",m$(re-pl)));
+  const sb={},sd={};mt.filter(x=>x.t==="out"&&x.c===c.id&&x.s).forEach(x=>{sb[x.s]=(sb[x.s]||0)+x.a;if(x.dt){sd[x.s]=sd[x.s]||{};sd[x.s][x.dt]=(sd[x.s][x.dt]||0)+x.a}});
+  const sl=Object.entries(sb).map(([k,v])=>esc(k)+" "+m$(v)+(sd[k]?" "+Object.entries(sd[k]).map(([n,a])=>"("+esc(n)+" "+m$(a)+")").join(" "):"")).join(" · ");
+  h+=`<div class="row" style="--c:${c.col}"><div class="rh"><b><span class="ic">${IC[c.id]||"🏷️"}</span>${nm(c)}</b><span>${f("{0} de {1}",m$(re),m$(pl))}</span></div><div class="bar"><i class="${c.k==="l"&&!ok?"bad":""}" style="width:${w}%"></i></div><small>${c.d?t(c.h)+" · ":""}<em class="${ok?"okt":c.k==="l"?"neg":""}">${st}</em>${sl?"<br>"+sl:""}</small></div>`}
+ const tot=Object.values(p).reduce((a,b)=>a+b,0);h+=sug(p,mt,base);
+ if(Math.abs(tot-100)>.05)h+=`<p class="warn">${f("Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.",pc(tot))}</p>`;
+ return h}
+
+const an=a=>a?(a.d?t(a.n):esc(a.n)):"—";
+const ian=c=>c.d?t(c.n):esc(c.n);
+function incS(mt){const ib={};mt.filter(x=>x.t==="in"&&x.ic).forEach(x=>ib[x.ic]=(ib[x.ic]||0)+x.a);const e=Object.entries(ib).map(([k,v])=>{const c=S.ic.find(q=>q.id===k);return c?ian(c)+" "+m$(v):""}).filter(Boolean);return e.length?`<p class="mut"><small>${e.join(" · ")}</small></p>`:""}
+const acn=id=>an(S.acc.find(a=>a.id===id)||S.acc[0]);
+const ev=q=>{try{if(!/^[0-9+\-*/.() ]+$/.test(q))return null;const r=Function("return ("+q+")")();return isFinite(r)?+r.toFixed(8):null}catch(e){return null}};
+function calc(){const r=ev(CL.e);return `<div class="cal" role="dialog" aria-label="${t("Calculadora")}"><div class="dsp"><small id="cx">${esc(CL.e)}</small><div id="cr">${r===null?"":r}</div></div><div class="cg4">${["7","8","9","÷","4","5","6","×","1","2","3","−","C","0",".","+","⌫","="].map(k=>`<button data-a="k" data-v="${k}" class="${"÷×−+".includes(k)?"op":""}">${k}</button>`).join("")}<button class="pri" style="grid-column:span 2;margin:0" data-a="ok">${t("Usar resultado")}</button></div><button class="sec" data-a="cc">${t("Cerrar")}</button></div>`}
+function accBal(){const ids=S.acc.map(a=>a.id),fb=ids[0];return S.acc.map(a=>{let v=a.b||0;S.tx.forEach(x=>{const k=ids.includes(x.ac)?x.ac:fb;if(k===a.id)v+=a.t==="p"?(x.t==="out"?x.a:-x.a):(x.t==="in"?x.a:-x.a)});return{a,v}})}
+function bal(){const A=accBal(),sf=S.ini.fondo+sum("fondo"),si=S.ini.inv+sum("inv"),sl=S.ini.liq+sum("liq"),pd=Math.max(0,S.ini.deuda-sum("deuda"));
+ const act=A.filter(x=>x.a.t!=="p"),pas=A.filter(x=>x.a.t==="p"),ta=act.reduce((q,x)=>q+x.v,0)+sf+si+sl,tp=pas.reduce((q,x)=>q+x.v,0)+pd;
+ const r=(n,v,c)=>`<div class="rh mv"><span>${n}</span><b class="${c||""}">${m$(v)}</b></div>`;
+ return `<h3>${t("Balance general")}</h3><small>${t("Activos")}</small>${act.map(x=>r(an(x.a),x.v,x.v<0?"neg":"")).join("")}${r(t("Fondo de emergencia"),sf)}${r(t("Inversión"),si)}${r(t("Liquidez"),sl)}<div class="rh tot"><span>${t("Total activos")}</span><b>${m$(ta)}</b></div><small>${t("Pasivos")}</small>${pas.map(x=>r(an(x.a),x.v)).join("")}${r(t("Deuda pendiente"),pd)}<div class="rh tot"><span>${t("Total pasivos")}</span><b>${m$(tp)}</b></div><div class="rh tot"><span>${t("Patrimonio neto")}</span><b class="${ta-tp<0?"neg":""}">${m$(ta-tp)}</b></div><small>${t("Los aportes a Fondo, Inversión y Liquidez salen de tus cuentas y pasan a esos saldos.")}</small>`}
+function sug(p,mt,base){
+ if(!(base>0)||!mt.some(x=>x.t==="out"))return"";
+ let sv=0,sp=0;const L=[];
+ for(const c of S.cats){const pl=p[c.id]/100*S.inc,re=sum(c.id,inM);
+  if(c.id==="fondo"||c.id==="inv"){sv+=re;sp+=pl}
+  if(!(p[c.id]>0))continue;
+  if(c.k==="l"&&re>pl+.005)L.push(["d",f("Disminuye {0}: gastaste {1} ({2} de tu ingreso) y tu plan es {3}. Recorta ahí y lleva la diferencia a ahorro e inversión.",nm(c),m$(re),pc(re/base*100),pc(p[c.id]))]);
+  else if(c.k==="m"&&c.id!=="liq"&&c.id!=="fondo"&&c.id!=="inv"&&re<pl-.005)L.push(["r",f("Refuerza {0}: te faltan {1} para tu meta del mes.",nm(c),m$(pl-re))])}
+ L.unshift(sv<sp-.005?["r",f("Prioriza el ahorro y la inversión a largo plazo: apartaste {0} de {1} este mes. Págate primero: aparta ese monto apenas recibas tu ingreso.",m$(sv),m$(sp))]:["o",t("¡Buen ritmo! Ya cumpliste tu ahorro e inversión del mes. Mantén la constancia: el largo plazo es lo que más pesa.")]);
+ const LL=PRO?L:L.slice(0,1);return `<h3>${t("Sugerencias")}</h3>`+LL.map(([k,q])=>`<div class="row" style="--c:${k==="d"?"var(--bad)":k==="r"?"#d98e04":"var(--ok)"}"><small style="color:var(--ink)">${q}</small></div>`).join("")+(PRO||L.length<2?"":`<p class="mut"><small>${f("+{0} sugerencias más con Pro",L.length-1)}</small> <button class="sec" data-a="plan">${t("Ver planes")}</button></p>`)}
+
+const SALE={price:"USD 14,99",per:"pago único",url:""};
+const LIC=["a8f4030ab415bb91","d1f458b0c983d35e","973b1590e0d64cfb","004a3b75659e0841","065a353237b357c2","24fd73db7d368709","e0accf2c30125cfa","f3043d93a3ccf263","dd1e1173586e01c0","20d8bdcece11c9a7","f5e738c69a06d266","1f1f037d3620abd0","dce359e06ed3a140","933c78eedf825fd5","5f3f7d5596b69ad5","e7d5d75bd023f1a7","a7602a1893a95054","b61258984683491d","40667aa6a9d5c7cf","9fbba6f5fdc34b43","622994f8446f6635","6d5071d3deeb695f","37b65dc5a527b31b","45c385cbf89137f5","698c0e2278221430","a8d5f8280b8be98c","37c4dca03686139d","f1a368f16f02a3ed","c81885b21d9f941a","68ef0f1c29690641","cf959a1fbcebf93c","9e13dc8b8cef8c09","ad29317b8e66540e","317c9a3be1ec6eff","206cece39353734e","781aa4209ed1931c","c665f43caeeb5c99","d887b21f8d635bdf","429f0cf2f18ce543","4bf69d02c6cf2835","2ac10e7fba67bd8b","85368ed081823034","1a543a977a670cb1","b7d4d0ce19354521","cd0a4da4ade183bc","fe5d8006e8e3a2f8","df9a8fd5b9fdbc37","f26c9571583f1957","679ad09f7100b100","4b289dd1c2c5ad9e"];
+const FREEF=["Reparto por porcentajes y progreso","Registro de movimientos y calculadora","Cuentas básicas y balance general","Hasta 2 categorías propias y 3 subcategorías","Copia de seguridad de tus datos","3 idiomas y 11 monedas"];
+const PROF=["Todo lo de Gratis","Categorías y subcategorías ilimitadas","Cuentas personalizadas","Convertidor de divisas y segunda moneda","Dinero extra: reparto en un toque","Todas las sugerencias para reforzar y recortar"];
+async function hx(c){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cc|"+c));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)}
+async function chk(c){c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");try{return LIC.includes(await hx(c))}catch(e){return false}}
+const lock=n=>`<div class="panel"><h3 style="margin-top:12px">🔒 ${t(n)}</h3><p class="mut">${t("Es una función del plan Pro.")}</p><button class="pri" data-a="plan">${t("Ver planes")}</button></div>`;
+function vPlan(){const msg=LM===1?`<p class="okt">${t("¡Pro activado! Gracias")}</p>`:LM===2?`<p class="warn">${t("Código no válido")}</p>`:LM===3?`<p class="warn">${t("Llegaste al límite del plan Gratis.")}</p>`:"";
+ return `<div class="nav"><button data-a="tab" data-v="aju" aria-label="${t("Cerrar")}">‹</button><h2>${t("Planes")}</h2><span style="width:42px"></span></div>${msg}
+ <div class="plans"><div class="pl"><h3>${t("Gratis")}</h3><div class="pr">$0</div><ul>${FREEF.map(x=>`<li>${t(x)}</li>`).join("")}</ul></div>
+ <div class="pl pro"><span class="bdg">PRO</span><h3>Pro</h3><div class="pr">${SALE.price}<small> ${t(SALE.per)}</small></div><ul>${PROF.map(x=>`<li>${t(x)}</li>`).join("")}</ul>${SALE.url?`<a class="pri" href="${SALE.url}" target="_blank" rel="noopener">${t("Comprar Pro")}</a>`:`<p class="mut"><small>${t("La compra estará disponible pronto.")}</small></p>`}</div></div>
+ <div class="panel"><h3 style="margin-top:12px">${t("Tengo un código")}</h3>${PRO?`<p class="okt">${t("Plan Pro activo")} ⭐</p><button class="sec" data-a="deact">${t("Quitar licencia")}</button>`:`<input id="lc" placeholder="CCXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button class="pri" data-a="act">${t("Activar Pro")}</button>`}</div>`}
+
+function vReg(){
+ const p=eff(),c0=cat(F.c)||S.cats[0],opts=S.cats.filter(c=>p[c.id]>0||c.id===c0.id).map(c=>`<option value="${c.id}" ${c.id===c0.id?"selected":""}>${nm(c)}</option>`).join("");
+ const mt=S.tx.filter(inM).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+ return `<h2>${t(F.e?"Editar movimiento":"Registrar")}</h2><div class="seg"><button data-a="tp" data-v="out" class="${F.t==="out"?"on":""}">${t("Gasto o aporte")}</button><button data-a="tp" data-v="in" class="${F.t==="in"?"on":""}">${t("Ingreso")}</button></div>
+ ${F.t==="out"?`<label>${t("Categoría")}<select id="rc">${opts}</select></label>${c0.sub.length?`<label>${t("Subcategoría")}<select id="rs"><option value="">${t("Sin subcategoría")}</option>${c0.sub.map(s=>`<option ${s===F.s?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`:""}${(c0.sn&&c0.sn[F.s]||[]).length?`<label>${t("Detalle")}<select id="rt"><option value="">—</option>${c0.sn[F.s].map(x=>`<option ${x===F.dt?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""}`:`<label>${t("Categoría de ingreso")}<select id="rci">${S.ic.map(c=>`<option value="${c.id}" ${c.id===(F.ic||S.ic[0].id)?"selected":""}>${ian(c)}</option>`).join("")}</select></label>`}
+ <label>${t("Cuenta")}<select id="rac">${S.acc.map(a=>`<option value="${a.id}" ${a.id===(F.ac||S.acc[0].id)?"selected":""}>${an(a)}</option>`).join("")}</select></label>
+ <label>${t("Monto")}<span class="add"><input id="ra" type="number" inputmode="decimal" placeholder="0" value="${F.a}"><button type="button" class="sec" data-a="cal" data-v="ra" aria-label="${t("Calculadora")}">🧮</button></span></label>
+ <label>${t("Nota (opcional)")}<input id="rn" maxlength="60" value="${esc(F.n)}"></label>
+ <label>${t("Fecha")}<input id="rd" type="date" value="${F.d||td()}"></label>
+ <button class="pri" data-a="add">${t(F.e?"Guardar cambios":"Guardar movimiento")}</button>${F.e?`<button class="sec" data-a="cx">${t("Cancelar edición")}</button>`:""}
+ <h3>${f("Movimientos de {0}",labM())}</h3>`+(mt.length?mt.map(x=>`<div class="mv"><div><b>${x.t==="in"?t("Ingreso")+(S.ic.some(q=>q.id===x.ic)?" › "+ian(S.ic.find(q=>q.id===x.ic)):""):nm(cat(x.c))+(x.s?" › "+esc(x.s)+(x.dt?" ("+esc(x.dt)+")":""):"")}</b><small>${x.d} · ${acn(x.ac)}${x.n?" · "+esc(x.n):""}</small></div><span class="${x.t==="in"?"okt":""}">${x.t==="in"?"+":"−"}${m$(x.a)}</span><button data-a="ed" data-v="${x.id}" aria-label="${t("Editar")}">✎</button><button data-a="del" data-v="${x.id}" aria-label="${t("Borrar")}">×</button></div>`).join(""):`<p class="mut">${t("Aún no hay movimientos este mes. Registra tu primer ingreso o gasto.")}</p>`)}
+
+function extra(){if(!PRO)return lock("Dinero extra");const a=S.ex.a,tt=Object.values(S.ex.p).reduce((x,y)=>x+y,0),okp=Math.abs(tt-100)<.05;
+ return `<div class="panel"><h3 style="margin-top:12px">${t("Dinero extra")}</h3><p class="mut">${t("¿Llegó un bono o una ganancia? Repártelo y regístralo con un toque.")}</p>
+ <label>${t("Monto")}<span class="add"><input type="number" inputmode="decimal" data-k="ex.a" value="${a||""}" placeholder="0"><button type="button" class="sec" data-a="cal" data-v="ex.a" aria-label="${t("Calculadora")}">🧮</button></span></label>
+ ${Object.keys(XP).map(k=>`<div class="xr"><span>${nm(cat(k))}</span><input type="number" inputmode="decimal" data-k="ex.p.${k}" value="${S.ex.p[k]}" aria-label="${f("Porcentaje de {0}",nm(cat(k)))}"><small>%</small><b>${m$(a*S.ex.p[k]/100)}</b></div>`).join("")}
+ <p class="${okp?"mut":"warn"}">${f("Suma {0}",pc(tt))}</p><button class="pri" data-a="xr" ${a>0&&okp?"":"disabled"}>${t("Registrar el reparto")}</button></div>`}
+
+function vMet(){
+ const p=eff(),ref=p.fijos/100*S.inc,meta=S.gm*ref,sf=S.ini.fondo+sum("fondo"),pf=p.fondo/100*S.inc,fal=Math.max(0,meta-sf);
+ const si=S.ini.inv+sum("inv"),sl=S.ini.liq+sum("liq"),pd=Math.max(0,S.ini.deuda-sum("deuda")),act=sf+si+sl,cd=p.deuda/100*S.inc,nf=x=>(+x.toFixed(1)).toString().replace(".",S.lang==="en"?".":",");
+ let h=`<h2>${t("Mi progreso")}</h2>`;
+ h+=`<div class="row" style="--c:#1f7a8c"><div class="rh"><b>${t("Fondo de emergencia")}</b><span>${f("{0} de {1}",m$(sf),m$(meta))}</span></div><div class="bar"><i style="width:${meta>0?Math.min(100,sf/meta*100):0}%"></i></div><small>${f("Cubre {0} de {1} meses de gastos fijos",nf(ref>0?sf/ref:0),S.gm)}${fal<=0&&meta>0?t(" · ¡meta lograda!"):pf>0?f(" · lo completas en {0} meses con tu aporte",Math.ceil(fal/pf)):""}</small></div>`;
+ if(S.ini.deuda>0)h+=`<div class="row" style="--c:#c0392b"><div class="rh"><b>${t("Deuda pendiente")}</b><span>${f("{0} de {1}",m$(pd),m$(S.ini.deuda))}</span></div><div class="bar"><i style="width:${Math.min(100,(S.ini.deuda-pd)/S.ini.deuda*100)}%"></i></div><small>${pd<=0?t("¡Deuda pagada!"):cd>0?f("Con tu cuota de {0} terminas en {1} meses, sin contar intereses",m$(cd),Math.ceil(pd/cd)):t("Asigna un porcentaje a Deudas para ver el plazo")}</small></div>`;
+ h+=`<h3>${t("Mis activos")}</h3>${[["Fondo de emergencia",sf],["Inversión",si],["Liquidez",sl]].map(([n,v])=>`<div class="rh mv"><span>${t(n)}</span><b>${m$(v)}</b></div>`).join("")}
+ <div class="rh tot"><span>${t("Total activos")}</span><b>${m$(act)}</b></div><div class="rh mv"><span>${t("Deuda pendiente")}</span><b>${m$(pd)}</b></div>
+ <div class="rh tot"><span>${t("Patrimonio neto")}</span><b class="${act-pd<0?"neg":""}">${m$(act-pd)}</b></div>
+ <small>${t("Se calcula con tus saldos iniciales (Ajustes) más lo que registres en Fondo, Inversión, Liquidez y Deudas.")}</small>`;
+ const i=h.indexOf(`<h3>${t("Mis activos")}</h3>`);return h.slice(0,i)+bal()+extra()}
+
+function vDiv(){if(!PRO)return lock("Convertidor de divisas");const ks=Object.keys(S.rt.r),A=F.cv=F.cv||{a:100,f:S.cur,o:S.cur==="USD"?"COP":"USD"};
+ const sel=(id,v)=>`<select id="${id}">${ks.map(k=>`<option ${k===v?"selected":""}>${k}</option>`).join("")}</select>`;
+ return `<h2>${t("Convertidor de divisas")}</h2><label>${t("Monto")}<input id="cva" type="number" inputmode="decimal" value="${A.a}"></label>
+ <div class="two" style="margin-top:10px">${sel("cvf",A.f)}<button class="sec" style="width:56px;margin:0" data-a="sw" aria-label="⇄">⇄</button>${sel("cvo",A.o)}</div>
+ <div class="hero"><div class="big" id="cvr"></div><small id="cvx"></small></div>
+ <div class="panel"><h3 style="margin-top:12px">${t("Cotización en vivo · TradingView")}</h3><div id="tvq" class="tvq"></div>
+ <p class="mut"><small>${t("El gráfico es de TradingView. La conversión usa tasas de mercado que se actualizan cada minuto; puede haber pequeñas diferencias.")} <a id="tvl" href="#" target="_blank" rel="noopener">${t("Ver en TradingView")}</a></small></p></div>
+ <div class="panel"><h3 style="margin-top:12px">${t("Tasas por 1 USD")}</h3><p class="mut"><small id="rtd">${rtTxt()}</small></p>
+ <label class="chk"><input type="checkbox" data-k="rt.au" ${S.rt.au!==0?"checked":""}>${t("Actualizar automáticamente cada minuto")}</label>
+ <div class="rt">${ks.filter(k=>k!=="USD").map(k=>`<label>${k}<input type="number" inputmode="decimal" data-k="rt.r.${k}" value="${S.rt.r[k]}"></label>`).join("")}</div>
+ <button class="sec" data-a="live">${t("Actualizar ahora")}</button><p id="rtm">${rtMsg()}</p></div>`}
+// Cotización en vivo: widget de TradingView (visual) + tasas de mercado (cálculo)
+let LT=0,LB=0;
+const RSRC=[["https://api.coinbase.com/v2/exchange-rates?currency=USD",j=>j&&j.data&&j.data.rates],["https://open.er-api.com/v6/latest/USD",j=>j&&j.rates]];
+const rtTxt=()=>S.rt.ts?f("Tasas en vivo, actualizadas: {0}",new Date(S.rt.ts).toLocaleString(S.lang,{dateStyle:"short",timeStyle:"short"})):f("Tasas de referencia aproximadas del {0}. Edítalas a mano o intenta actualizarlas.",S.rt.d);
+const rtMsg=()=>LV===2?`<span class="warn">${t(S.rt.ts?"Sin conexión: se usan las últimas tasas guardadas.":"No se pudo conectar a las tasas en vivo desde esta página. Edita las tasas a mano.")}</span>`:"";
+const dk=()=>S.th?S.th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+async function live(){if(LB)return;LB=1;LT=Date.now();
+ for(const [u,g] of RSRC){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8e3),r=await fetch(u,{signal:ac.signal,cache:"no-store"});clearTimeout(tm);if(!r.ok)continue;
+  const x=g(await r.json());if(!x)continue;let n=0;
+  Object.keys(S.rt.r).forEach(k=>{const v=parseFloat(x[k]);if(k!=="USD"&&v>0){S.rt.r[k]=+v.toPrecision(7);n++}});
+  if(!n)continue;S.rt.d=td();S.rt.ts=Date.now();LV=1;LB=0;save();rtUI();return}catch(e){}}
+ LV=2;LB=0;rtUI()}
+function rtUI(){if(T!=="div"||!$("#cvr"))return;document.querySelectorAll('input[data-k^="rt.r."]').forEach(el=>{if(el!==document.activeElement)el.value=S.rt.r[el.dataset.k.slice(5)]});
+ $("#rtd").textContent=rtTxt();$("#rtm").innerHTML=rtMsg();cvr()}
+function autoLive(){if(T==="div"&&PRO&&S.rt.au!==0&&document.visibilityState==="visible"&&Date.now()-LT>=55e3)live()}
+function tvMount(){const w=$("#tvq");if(!w)return;const A=F.cv,k=A.f+A.o+S.lang+dk();if(w.dataset.k===k)return;w.dataset.k=k;w.innerHTML="";
+ const l=$("#tvl");if(l)l.href="https://www.tradingview.com/symbols/"+A.f+A.o+"/";
+ if(A.f===A.o){w.closest(".panel").hidden=true;return}w.closest(".panel").hidden=false;
+ const c=document.createElement("div");c.className="tradingview-widget-container";c.innerHTML='<div class="tradingview-widget-container__widget"></div>';
+ const sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;
+ sc.textContent=JSON.stringify({symbol:"FX_IDC:"+A.f+A.o,width:"100%",height:220,locale:{es:"es",en:"en",pt:"br"}[S.lang]||"es",dateRange:"1D",colorTheme:dk()?"dark":"light",isTransparent:true,autosize:false,chartOnly:false,noTimeScale:false});
+ sc.onerror=()=>{w.style.minHeight="0";w.innerHTML=`<p class="warn">${t("No se pudo cargar TradingView desde esta página. Usa el enlace para verla.")}</p>`};c.appendChild(sc);w.appendChild(c)}
+setInterval(autoLive,6e4);
+document.addEventListener("visibilitychange",autoLive);
+function cvr(){const A=F.cv,e=$("#cvr");if(!e)return;e.textContent=fm(A.o).format(conv(A.a,A.f,A.o));$("#cvx").textContent="1 "+A.f+" = "+conv(1,A.f,A.o).toLocaleString(S.lang,{maximumFractionDigits:4})+" "+A.o}
+
+function vAju(){
+ const p=eff(),tot=Object.values(p).reduce((a,b)=>a+b,0);
+ const num=(k,v,l)=>`<label>${l}<input type="number" inputmode="decimal" data-k="${k}" value="${v||""}" placeholder="0"></label>`;
+ return `<h2>${t("Ajustes")}</h2>${TODO_GRATIS?"":`<button class="plancard" data-a="plan"><span>${PRO?"⭐ Pro":t("Gratis")}</span><b>${PRO?t("Plan Pro activo"):t("Ver planes")} ›</b></button>`}
+ <details data-s="l" ${OP.l?"open":""}><summary>${t("Idioma y divisas")}</summary><div>
+ <label>${t("Idioma")}<select data-k="lang">${langOpts()}</select></label>
+ <label>${t("Moneda")}<select data-k="cur">${curOpts(S.cur)}</select></label>
+ <label>${t("Segunda moneda (opcional)")}${PRO?"":" 🔒 Pro"}<select data-k="cur2" ${PRO?"":"disabled"}>${curOpts(S.cur2,1)}</select></label></div></details>
+ <details data-s="p" ${OP.p?"open":""}><summary>${t("Ingreso y porcentajes")}</summary><div>
+ ${num("inc",S.inc,t("Ingreso mensual"))}
+ <label>${t("Punto de partida")}<select data-k="pre">${Object.entries(PRE).map(([k,v])=>`<option value="${k}" ${S.pre===k?"selected":""}>${t(v.n)}</option>`).join("")}<option value="x" ${S.pre==="x"?"selected":""}>${t("Personalizado")}</option></select></label>
+ <h3 style="margin-top:12px">${t("Porcentajes")}</h3>
+ ${S.cats.map(c=>{const ro=S.fOn&&(c.id==="fijos"||c.id==="liq");return `<div class="xr"><span>${nm(c)}</span><input type="number" inputmode="decimal" data-k="p.${c.id}" value="${ro?+p[c.id].toFixed(2):(S.p[c.id]||0)}" ${ro?"disabled":""} aria-label="${f("Porcentaje de {0}",nm(c))}"><small>%</small><b>${m$(p[c.id]/100*S.inc)}</b></div>`}).join("")}
+ <p class="${Math.abs(tot-100)>.05?"warn":"mut"}">${f("Suma {0}",pc(tot))}</p>
+ <label class="chk"><input type="checkbox" data-k="fOn" ${S.fOn?"checked":""}>${t("Gastos fijos como monto fijo; la liquidez recibe lo que sobra")}</label>
+ ${S.fOn?num("fix",S.fix,t("Monto de gastos fijos")):""}</div></details>
+ <details data-s="c" ${OP.c?"open":""}><summary>${t("Categorías y subcategorías")}</summary><div>
+ ${S.cats.map(c=>`<div class="cg"><div class="rh"><b style="color:${c.col}">${nm(c)}</b>${c.d?"":`<button data-a="dc" data-v="${c.id}" aria-label="${t("Borrar")}">×</button>`}</div>
+ <div class="chips">${c.sub.map((s,i)=>`<span>${esc(s)}${((c.sn&&c.sn[s])||[]).map((x,j)=>` (${esc(x)}<button data-a="dn" data-v="${c.id}|${i}|${j}" aria-label="${t("Borrar")}">×</button>)`).join("")}<button data-a="ds" data-v="${c.id}|${i}" aria-label="${t("Borrar")}">×</button></span>`).join("")}</div>
+ <div class="add"><input id="ns_${c.id}" maxlength="60" placeholder="${t("Ej.: Servicios públicos (energía) (agua)")}"><button class="sec" data-a="as" data-v="${c.id}">${t("Agregar")}</button></div></div>`).join("")}
+ <h3>${t("Nueva categoría")}</h3><div class="add"><input id="nc" maxlength="30" placeholder="${t("Nueva categoría")}"><select id="nt" style="margin:0;width:auto"><option value="m">${t("Meta")}</option><option value="l">${t("Límite")}</option></select><button class="sec" data-a="ac">${t("Agregar")}</button></div></div></details>
+ <details data-s="i" ${OP.i?"open":""}><summary>${t("Categorías de ingreso")}</summary><div>
+ ${S.ic.map((c,i)=>`<div class="add" style="margin-top:8px"><input data-k="ic.${i}.n" maxlength="30" value="${esc(c.d?t(c.n):c.n)}" aria-label="${t("Editar")}">${S.ic.length>1?`<button data-a="di" data-v="${c.id}" aria-label="${t("Borrar")}">×</button>`:""}</div>`).join("")}
+ <div class="add" style="margin-top:12px"><input id="ni" maxlength="30" placeholder="${t("Nueva categoría de ingreso")}"><button class="sec" data-a="ai">${t("Agregar")}</button></div></div></details>
+ <details data-s="a" ${OP.a?"open":""}><summary>${t("Cuentas")}</summary><div>
+ ${S.acc.map((a,i)=>`<div class="xr"><span>${an(a)} <small>${t(a.t==="p"?"Pasivo":"Activo")}</small></span><input type="number" inputmode="decimal" data-k="acc.${i}.b" value="${a.b||""}" placeholder="0" aria-label="${t("Saldo inicial")}">${a.d?"":`<button data-a="da" data-v="${a.id}" aria-label="${t("Borrar")}">×</button>`}</div>`).join("")}
+ <div class="add" style="margin-top:10px"><input id="na" maxlength="30" placeholder="${t("Nueva cuenta")}"><select id="nta" style="margin:0;width:auto"><option value="a">${t("Activo")}</option><option value="p">${t("Pasivo")}</option></select><button class="sec" data-a="aa">${t("Agregar")}</button></div>
+ <p class="mut"><small>${t("En cuentas de tipo pasivo (como una tarjeta), un gasto aumenta la deuda y un ingreso la reduce.")}</small></p></div></details>
+ <details data-s="m" ${OP.m?"open":""}><summary>${t("Metas y saldos iniciales")}</summary><div>
+ ${num("gm",S.gm,t("Meses de gastos fijos que quieres en tu fondo"))}${num("ini.fondo",S.ini.fondo,t("Fondo de emergencia actual"))}${num("ini.inv",S.ini.inv,t("Inversiones actuales"))}${num("ini.liq",S.ini.liq,t("Liquidez actual"))}${num("ini.deuda",S.ini.deuda,t("Deuda total que quieres pagar"))}</div></details>
+ <details data-s="d" ${OP.d?"open":""}><summary>${t("Tus datos")}</summary><div><p class="mut">${t("Todo se guarda solo en este dispositivo. Para pasarlo a otro, genera una copia y pégala allá.")}</p>
+ <textarea id="bk" placeholder="${t("Aquí aparece tu copia de seguridad")}"></textarea>
+ <button class="sec" data-a="exp">${t("Generar copia de seguridad")}</button><button class="sec" data-a="imp">${t("Restaurar desde el texto")}</button>
+ <button class="sec" data-a="th">${f("Tema: {0}",t(S.th==="light"?"claro":S.th==="dark"?"oscuro":"automático"))}</button>
+ <button class="sec" data-a="rst" style="color:var(--bad)">${RS?t("¿Seguro? Toca otra vez para borrar todo"):t("Borrar todos mis datos")}</button></div></details>
+ <div class="about"><div class="logo sm">🌱</div><div><b>Cuentas Claras</b><small>v1.0 · ${t("Tus datos son tuyos")}</small></div></div>
+ <p class="mut" style="margin-top:14px"><small>${t("Orientación general, no asesoría financiera personalizada.")}</small></p>`}
+
+function R(){document.documentElement.lang=S.lang;const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
+ $("#tabs").innerHTML=[["res","◔","Resumen"],["met","◎","Progreso"],["reg","＋","Registrar"],["div","⇄","Divisas"],["aju","⚙","Ajustes"]].map(([k,i,n])=>`<button data-a="tab" data-v="${k}" class="${k===T?"on ":""}${k==="reg"?"fab":""}"><span>${i}</span>${t(n)}</button>`).join("");
+ if(T==="div"){cvr();tvMount();autoLive()}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(navigator.vibrate)navigator.vibrate(6);if(a!=="rst")RS=0;
+ if(a==="tab"){T=v;scrollTo(0,0)}
+ else if(a==="mm"){const [y,m]=M.split("-").map(Number),d=new Date(y,m-1+Number(v),1);M=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+ else if(a==="pre"){S.pre=v;S.p={...PRE[v].p}}
+ else if(a==="go"){if(S.inc>0)S.done=1;else NOTE=1}
+ else if(a==="tp"){if($("#ra")){F.a=$("#ra").value;F.n=$("#rn").value;F.d=$("#rd").value;F.ac=$("#rac").value}F.t=v}
+ else if(a==="add"){const am=parseFloat($("#ra").value);if(!(am>0))return;F.d=$("#rd").value||td();F.ac=$("#rac").value;if(F.t==="in")F.ic=$("#rci").value;if(F.t==="out"){F.c=$("#rc").value;F.s=$("#rs")?$("#rs").value:"";F.dt=$("#rt")?$("#rt").value:""}
+  const o={d:F.d,ac:F.ac,ic:F.t==="in"?(F.ic||S.ic[0].id):"",t:F.t,c:F.t==="out"?F.c:"",s:F.t==="out"?F.s:"",dt:F.t==="out"?(F.dt||""):"",a:am,n:$("#rn").value.trim()},x=F.e&&S.tx.find(y=>y.id===F.e);if(x)Object.assign(x,o);else S.tx.push({id:Date.now(),...o});F.e=null;F.a="";F.n="";F.dt=""}
+ else if(a==="del"){S.tx=S.tx.filter(x=>String(x.id)!==v);if(String(F.e)===v){F.e=null;F.a="";F.n="";F.dt=""}}
+ else if(a==="ed"){const x=S.tx.find(y=>String(y.id)===v);if(!x)return;F={t:x.t,ac:x.ac||"",ic:x.ic||"",c:x.c||F.c,s:x.s||"",dt:x.dt||"",d:x.d,a:String(x.a),n:x.n||"",e:x.id,cv:F.cv};scrollTo(0,0)}
+ else if(a==="cx"){F={t:F.t,ac:F.ac,ic:F.ic,c:F.c,s:"",dt:"",d:"",a:"",n:"",cv:F.cv}}
+ else if(a==="xr"){const d=td(),id=Date.now();S.tx.push({id,d,t:"in",c:"",ic:"i2",a:S.ex.a,n:t("Dinero extra")});
+  Object.keys(XP).forEach((k,i)=>{const am=S.ex.a*S.ex.p[k]/100;if(am>0)S.tx.push({id:id+i+1,d,t:"out",c:k,a:am,n:t("Dinero extra")})});S.ex.a=0;M=d.slice(0,7)}
+ else if(a==="as"){if(!PRO&&S.cats.reduce((q,c)=>q+c.sub.length,0)>=3){T="plan";LM=3;save();R();return}const c=cat(v),m=$("#ns_"+v).value.trim().match(/^([^()]+?)\s*((?:\([^()]+\)\s*)*)$/);if(!m)return;const n=m[1].trim(),ns=[...m[2].matchAll(/\(([^()]+)\)/g)].map(x=>x[1].trim()).filter(Boolean);if(!n)return;if(!c.sub.includes(n))c.sub.push(n);if(ns.length){c.sn=c.sn||{};c.sn[n]=[...new Set([...(c.sn[n]||[]),...ns])]}}
+ else if(a==="ds"){const [id,i]=v.split("|"),c=cat(id),n=c.sub[+i];c.sub.splice(+i,1);if(c.sn)delete c.sn[n]}
+ else if(a==="dn"){const [id,i,j]=v.split("|"),c=cat(id);c.sn[c.sub[+i]].splice(+j,1)}
+ else if(a==="ac"){const n=$("#nc").value.trim();if(!n)return;if(!PRO&&S.cats.filter(c=>!c.d).length>=2){T="plan";LM=3;save();R();return}const id="c"+Date.now();S.cats.push({id,n,k:$("#nt").value,col:PAL[S.cats.length%PAL.length],d:0,sub:[]});S.p[id]=0;S.pre="x"}
+ else if(a==="dc"){S.cats=S.cats.filter(c=>c.id!==v);delete S.p[v];S.pre="x"}
+ else if(a==="sw"){const A=F.cv;[A.f,A.o]=[A.o,A.f]}
+ else if(a==="live"){live();return}
+ else if(a==="ai"){const n=$("#ni").value.trim();if(!n)return;S.ic.push({id:"i"+Date.now(),n,d:0})}
+ else if(a==="di"){if(S.ic.length>1)S.ic=S.ic.filter(c=>c.id!==v)}
+ else if(a==="plan"){T="plan";scrollTo(0,0)}
+ else if(a==="act"){chk($("#lc").value).then(ok=>{LM=ok?1:2;if(ok){S.lic=$("#lc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");PRO=1;save()}R()});return}
+ else if(a==="deact"){S.lic="";PRO=0;LM=0}
+ else if(a==="aa"){const n=$("#na").value.trim();if(!n)return;if(!PRO){T="plan";LM=3;save();R();return}S.acc.push({id:"a"+Date.now(),n,t:$("#nta").value,b:0,d:0})}
+ else if(a==="da"){S.acc=S.acc.filter(x=>x.id!==v)}
+ else if(a==="cal"){if($("#ra")){F.a=$("#ra").value;F.n=$("#rn").value;F.d=$("#rd").value;F.ac=$("#rac").value}CL={o:1,t:v,e:""}}
+ else if(a==="k"){const m={"÷":"/","×":"*","−":"-"};if(v==="C")CL.e="";else if(v==="⌫")CL.e=CL.e.slice(0,-1);else if(v==="="){const r=ev(CL.e);if(r!==null)CL.e=String(r)}else CL.e+=m[v]||v;const r=ev(CL.e);$("#cx").textContent=CL.e;$("#cr").textContent=r===null?"":r;return}
+ else if(a==="ok"){const r=ev(CL.e);if(r===null)return;if(CL.t==="ra")F.a=String(r);else S.ex.a=r;CL.o=0}
+ else if(a==="cc"){CL.o=0}
+ else if(a==="exp"){const x=$("#bk");x.value=JSON.stringify(S);x.focus();x.select();return}
+ else if(a==="imp"){try{const r=JSON.parse($("#bk").value);if(r&&r.v===1)S=Object.assign(fresh(),r);else return}catch(x){return}}
+ else if(a==="th"){S.th=S.th===""?"light":S.th==="light"?"dark":"";if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme}
+ else if(a==="rst"){if(!RS){RS=1;R();return}S=fresh();RS=0;T="res";delete document.documentElement.dataset.theme}
+ save();R()});
+
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.s)OP[d.dataset.s]=d.open},true);
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="cva"||el.id==="cvf"||el.id==="cvo"){const A=F.cv;A.a=parseFloat($("#cva").value)||0;A.f=$("#cvf").value;A.o=$("#cvo").value;cvr()}});
+document.addEventListener("change",e=>{const el=e.target;
+ if(el.id==="cvf"||el.id==="cvo"){tvMount();return}
+ if(el.id==="rc"||el.id==="rs"){F.a=$("#ra").value;F.n=$("#rn").value;F.d=$("#rd").value;F.ac=$("#rac").value;if(el.id==="rc"){F.c=el.value;F.s=""}else F.s=el.value;F.dt="";R();return}
+ if(el.id==="rt")F.dt=el.value;if(el.id==="rac")F.ac=el.value;if(el.id==="rci")F.ic=el.value;if(el.id==="rd")F.d=el.value;
+ const k=el.dataset.k;if(!k)return;if(k.startsWith("rt.r.")){S.rt.au=0;S.rt.ts=0}
+ const v=el.type==="checkbox"?+el.checked:el.type==="number"?(parseFloat(el.value)||0):el.value;
+ if(k==="pre"){if(PRE[v])S.p={...PRE[v].p};S.pre=v}
+ else{const a=k.split(".");let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;if(a[0]==="p")S.pre="x";if(a[0]==="ic")o.d=0}
+ save();R()});
+R();
+if(!TODO_GRATIS&&S.lic)chk(S.lic).then(ok=>{PRO=ok?1:0;R()});
+</script></body></html>
