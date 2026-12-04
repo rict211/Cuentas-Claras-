@@ -1,0 +1,19 @@
+{
+  "name": "Cuentas Claras",
+  "short_name": "Cuentas Claras",
+  "description": "Tu dinero con propósito: reparte tu ingreso, registra movimientos y convierte divisas en vivo.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f4f0",
+  "theme_color": "#0f5b4a",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
