@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5b4a">
+<meta name="description" content="Hoja de ruta pública de Cuentas Claras: próximas funciones, estado y cómo votar.">
+<title>Hoja de ruta · Cuentas Claras</title>
+<style>
+:root{--bg:#f6f7f4;--card:#ffffff;--ink:#1d2a26;--mut:#5d6b67;--line:#dfe5e1;--brand:#0f5b4a;--soft:#e7f1ee}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1a2420;--ink:#e6efeb;--mut:#9fb1aa;--line:#2b3832;--brand:#6fc2a8;--soft:#1f2e28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.8rem;margin:0 0 6px;color:var(--brand)}
+h2{font-size:1.2rem;margin:32px 0 12px}
+p{margin:8px 0}
+.lead{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--brand);margin-bottom:8px}
+.tag.dev{background:#fff1d6;color:#7a4b00}
+.tag.idea{background:#eceff3;color:#44505a}
+.card p{color:var(--mut);margin:0}
+a{color:var(--brand)}
+.how{background:var(--soft);border-radius:14px;padding:16px}
+.how ol{margin:8px 0 0;padding-left:20px}
+.foot{margin-top:40px;font-size:.85rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hoja de ruta</h1>
+  <p class="lead">Cuentas Claras crece por entregas pequeñas. Aquí puedes ver qué viene, en qué estado está y votar por lo que más te sirva.</p>
+
+  <section class="how">
+    <strong>Cómo votar</strong>
+    <ol>
+      <li>Ve a <a href="https://github.com/rict211/cuentas-claras-/issues">las propuestas en GitHub</a>.</li>
+      <li>Busca la función que te interese y dale 👍 a su propuesta.</li>
+      <li>Si tienes una idea nueva, abre una propuesta describiendo qué problema resuelve.</li>
+    </ol>
+  </section>
+
+  <h2>En votación</h2>
+  <div class="card">
+    <span class="tag dev">Prioridad</span>
+    <h3>Recordatorios de pago</h3>
+    <p>Avisos antes de cada vencimiento de gastos fijos y deudas. Primera función propuesta para la siguiente entrega.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Propuesta</span>
+    <h3>Tareas ligadas a pagos</h3>
+    <p>Una lista simple de pendientes conectada con los pagos y deudas que ya registras.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Propuesta</span>
+    <h3>Modo concentración</h3>
+    <p>Pausar avisos y dejar solo los que definas como importantes.</p>
+  </div>
+
+  <h2>Pendiente de decidir</h2>
+  <div class="card">
+    <span class="tag idea">Por confirmar</span>
+    <h3>Alertas al acercarse al límite del presupuesto</h3>
+    <p>Aún no confirmamos si ya existen en la app. Se publicará su estado cuando lo sepamos.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3>Exportar fechas de pago a calendario</h3>
+    <p>Llevar tus vencimientos a la app de calendario que uses.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3>Resumen con gráficos de tendencias</h3>
+    <p>Ver cómo cambian tus gastos mes a mes.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3>Bandeja de mensajes unificada</h3>
+    <p>Agrupar avisos importantes. Requiere permisos sensibles, así que se evaluará con cuidado.</p>
+  </div>
+
+  <h2>Publicado</h2>
+  <p class="lead">Aún no hay entregas desde esta hoja. Cuando se publique una función, aparecerá aquí con su fecha y una nota breve.</p>
+
+  <p class="foot">
+    Esta página no usa analítica ni recoge datos personales. Las propuestas y votos viven en GitHub, con la cuenta de quien participa.
+    Los plazos son estimados y pueden cambiar; si algo se retrasa, lo diremos aquí.
+  </p>
+</main>
+</body>
+</html>
