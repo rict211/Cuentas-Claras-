@@ -570,5 +570,14 @@ var gcInit=1;gc(VQ?"/video/"+VQ:(matchMedia("(display-mode: standalone)").matche
 if(IQ)gc("/evento/link-instalar",1);
 // Quita ?v= e ?instalar de la dirección para que el ícono de la pantalla de inicio guarde el link limpio.
 if(VQ||IQ)try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// Actualización automática: al volver a abrir la app se busca la versión nueva y, si hay, se recarga sola.
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+ const hadCtl=!!navigator.serviceWorker.controller;let reg=null,upd=0,lastChk=0;
+ const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+ const reload=()=>{if(busy()){upd=1;return}upd=0;location.reload()};
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)reload()});
+ const check=()=>{if(reg&&navigator.onLine&&Date.now()-lastChk>15e3){lastChk=Date.now();reg.update().catch(()=>{})}};
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(upd)reload();else check()}});
+ addEventListener("focusout",()=>{if(upd)setTimeout(()=>{if(upd&&!busy())reload()},400)});
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{reg=r;lastChk=Date.now()}).catch(()=>{}))}
 </script></body></html>
