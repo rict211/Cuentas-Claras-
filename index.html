@@ -135,9 +135,9 @@ const DEF=[
 {id:"ocio",n:"Ocio",k:"l",col:"#3d7be0",h:"Disfrutar sin culpa"},
 {id:"liq",n:"Liquidez",k:"m",col:"#8a9a5b",h:"Efectivo disponible"}];
 const PRE={
+base:{n:"Equilibrado",p:{diezmo:10,dar:5,fondo:15,inv:10,deuda:5,fijos:35,form:5,ocio:10,liq:5}},
 deuda:{n:"Con deuda",p:{diezmo:10,dar:5,fondo:20,inv:20,deuda:20,fijos:10,form:0,ocio:10,liq:5}},
-libre:{n:"Sin deuda",p:{diezmo:10,dar:5,fondo:20,inv:20,deuda:0,fijos:20,form:10,ocio:10,liq:5}},
-base:{n:"Equilibrado",p:{diezmo:10,dar:5,fondo:15,inv:10,deuda:5,fijos:35,form:5,ocio:10,liq:5}}};
+libre:{n:"Sin deuda",p:{diezmo:10,dar:5,fondo:20,inv:20,deuda:0,fijos:20,form:10,ocio:10,liq:5}}};
 const XP={diezmo:10,dar:5,fondo:20,ocio:10,inv:30,liq:15,form:10};
 const CURS=["USD","COP","EUR","GBP","MXN","PEN","BRL","CLP","ARS","CAD","BOB"],LANGS={es:"Español",en:"English",pt:"Português"},PAL=["#e76f51","#2a9d8f","#9b5de5","#f4a261","#577590","#43aa8b"];
 const RT={d:"2026-11-17",r:{USD:1,COP:3307.6,EUR:0.909,GBP:0.7585,MXN:18.1,PEN:3.408,BRL:5.15,CLP:925,ARS:1490,CAD:1.396,BOB:6.85}};
@@ -148,7 +148,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const nl=(navigator.language||"es").slice(0,2);
-const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"libre",p:{...PRE.libre.p},fOn:0,fix:0,gm:12,ini:{fondo:0,inv:0,liq:0,deuda:0},tx:[],ex:{a:0,p:{...XP}},th:"",cats:DEF.map(c=>({...c,d:1,sub:[]})),ic:[{id:"i1",n:"Sueldo",d:1},{id:"i2",n:"Ganancias extra",d:1},{id:"i3",n:"Otros ingresos",d:1}],acc:[{id:"efe",n:"Efectivo",t:"a",b:0,d:1},{id:"ban",n:"Cuenta bancaria",t:"a",b:0,d:1},{id:"aho",n:"Cuenta de ahorros",t:"a",b:0,d:1},{id:"tar",n:"Tarjeta de crédito",t:"p",b:0,d:1}],rt:JSON.parse(JSON.stringify(RT))});
+const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"base",p:{...PRE.base.p},fOn:0,fix:0,gm:12,ini:{fondo:0,inv:0,liq:0,deuda:0},tx:[],ex:{a:0,p:{...XP}},th:"",cats:DEF.map(c=>({...c,d:1,sub:[]})),ic:[{id:"i1",n:"Sueldo",d:1},{id:"i2",n:"Ganancias extra",d:1},{id:"i3",n:"Otros ingresos",d:1}],acc:[{id:"efe",n:"Efectivo",t:"a",b:0,d:1},{id:"ban",n:"Cuenta bancaria",t:"a",b:0,d:1},{id:"aho",n:"Cuenta de ahorros",t:"a",b:0,d:1},{id:"tar",n:"Tarjeta de crédito",t:"p",b:0,d:1}],rt:JSON.parse(JSON.stringify(RT))});
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
