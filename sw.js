@@ -1,6 +1,6 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v11";
+const VERSION = "cc-v12";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js"];
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 

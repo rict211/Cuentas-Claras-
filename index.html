@@ -152,8 +152,14 @@ const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"bas
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Versión de Google Play: la app de Android abre ?src=play. Se recuerda solo en esta sesión
+// (sessionStorage), porque Chrome comparte los datos del sitio entre la app de Play y la web.
+const PLAY=(()=>{try{if(/[?&]src=play(&|$)/.test(location.search)||document.referrer.indexOf("android-app://")===0)sessionStorage.setItem("cc-play","1");return sessionStorage.getItem("cc-play")==="1"?1:0}catch(e){return 0}})();
+// En Play no se muestra ninguna compra externa (Hotmart, bitcoin, códigos): Google exige su propia facturación.
+// PLAY_GRATIS=1: en Play todas las funciones quedan abiertas. Pon 0 si algún día se activa la facturación de Google.
+const PLAY_GRATIS=1;
 // Todo gratis: todas las funciones desbloqueadas. Para volver al modelo Pro, pon TODO_GRATIS=0.
-const TODO_GRATIS=0;
+const TODO_GRATIS=PLAY&&PLAY_GRATIS?1:0;
 let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
 if(S.th)document.documentElement.dataset.theme=S.th;
 const t=k=>(D[S.lang]&&D[S.lang][k])||k;
@@ -503,7 +509,7 @@ function insSteps(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||
  if(/SamsungBrowser/.test(u))return[t("Toca el menú ≡ de Samsung Internet."),t("Toca «Añadir página a» y luego «Pantalla de inicio».")];
  if(mob)return[t("Toca el menú ⋮ (tres puntos) del navegador."),t("Toca «Instalar app» o «Agregar a pantalla de inicio».")];
  return[t("Busca el ícono de instalar en la barra de direcciones del navegador, o abre el menú y elige «Instalar».")]}
-function insBox(home){if(isApp()||(home&&S.insX&&!IQ))return"";
+function insBox(home){if(PLAY||isApp()||(home&&S.insX&&!IQ))return"";
  return `<div class="inst"><div class="ih"><span>📲</span><div><b>${t("Instala Cuentas Claras")}</b><small class="mut">${t("Ábrela como una app desde tu pantalla de inicio. Gratis, sin tienda y casi sin ocupar espacio.")}</small></div>${home?`<button class="x" data-a="insx" aria-label="${t("Cerrar")}">×</button>`:""}</div>
  <button class="pri" data-a="inst">${t(BIP?"Instalar app":INS?"Ocultar pasos":"Instalar app")}</button>${INS&&!BIP?`<ol>${insSteps().map(s=>`<li>${s}</li>`).join("")}</ol>`:""}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
