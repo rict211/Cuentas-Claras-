@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5b4a">
+<meta name="description" content="Cuentas Claras public roadmap: upcoming features, their status and how to vote.">
+<title>Roadmap · Cuentas Claras</title>
+<link rel="alternate" hreflang="es" href="roadmap.html">
+<style>
+:root{--bg:#f6f7f4;--card:#ffffff;--ink:#1d2a26;--mut:#5d6b67;--line:#dfe5e1;--brand:#0f5b4a;--soft:#e7f1ee}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--card:#1a2420;--ink:#e6efeb;--mut:#9fb1aa;--line:#2b3832;--brand:#6fc2a8;--soft:#1f2e28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.8rem;margin:0 0 6px;color:var(--brand)}
+h2{font-size:1.2rem;margin:32px 0 12px}
+p{margin:8px 0}
+.lead{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--brand);margin-bottom:8px}
+.tag.dev{background:#fff1d6;color:#7a4b00}
+.tag.idea{background:#eceff3;color:#44505a}
+.card p{color:var(--mut);margin:0}
+a{color:var(--brand)}
+.how{background:var(--soft);border-radius:14px;padding:16px}
+.how ol{margin:8px 0 0;padding-left:20px}
+.lang{float:right;font-size:.85rem;margin-top:6px}
+.opts{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.92rem}
+.foot{margin-top:40px;font-size:.85rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <a class="lang" href="roadmap.html" hreflang="es" lang="es">Leer en español</a>
+  <h1>Roadmap</h1>
+  <p class="lead">Cuentas Claras grows in small releases. Here you can see what’s coming, where each feature stands and vote for the one that helps you most.</p>
+
+  <section class="how">
+    <strong>Vote here</strong>
+    <p>Pick the feature that would help you most. No account needed.</p>
+    <p>The voting form is in Spanish. The options mean:</p>
+    <ul class="opts">
+      <li><b>Recordatorios de pago</b> = Payment reminders</li>
+      <li><b>Tareas ligadas a pagos</b> = Tasks linked to payments</li>
+      <li><b>Modo concentración</b> = Focus mode</li>
+    </ul>
+    <iframe src="https://tally.so/embed/o9yzpV?dynamicHeight=1" width="100%" height="520" frameborder="0" title="Vote for the next Cuentas Claras feature" style="border:0;border-radius:10px;background:#fff"></iframe>
+    <p>Want to add details? Check out <a href="https://github.com/rict211/Cuentas-Claras-/issues">the proposals on GitHub</a> (written in Spanish; comments in English are welcome).</p>
+  </section>
+
+  <h2>Up for a vote</h2>
+  <div class="card">
+    <span class="tag dev">Priority</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/2">Payment reminders</a></h3>
+    <p>Alerts before each fixed expense or debt is due. First feature proposed for the next release.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Proposal</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/3">Tasks linked to payments</a></h3>
+    <p>A simple to-do list connected to the payments and debts you already log.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Proposal</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/4">Focus mode</a></h3>
+    <p>Pause alerts and keep only the ones you mark as important.</p>
+  </div>
+
+  <h2>Still to decide</h2>
+  <div class="card">
+    <span class="tag idea">To be confirmed</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/5">Alerts when you get close to your budget limit</a></h3>
+    <p>We haven’t confirmed yet whether the app already does this. We’ll post its status once we know.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/6">Export due dates to your calendar</a></h3>
+    <p>Send your due dates to whichever calendar app you use.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/7">Summary with trend charts</a></h3>
+    <p>See how your spending changes month to month.</p>
+  </div>
+  <div class="card">
+    <span class="tag idea">Idea</span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/8">Unified message inbox</a></h3>
+    <p>Group important alerts in one place. It needs sensitive permissions, so we’ll evaluate it carefully.</p>
+  </div>
+
+  <h2>Released</h2>
+  <p class="lead">Nothing released from this roadmap yet. When a feature ships, it will show up here with its date and a short note.</p>
+
+  <p class="foot">
+    This page uses no analytics and collects no personal data. Proposals and votes live on GitHub, under the account of whoever takes part.
+    Timelines are estimates and may change; if something is delayed, we’ll say so here.
+  </p>
+</main>
+</body>
+</html>
