@@ -19,6 +19,11 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // Otras páginas del sitio (web/, roadmap…): las maneja el navegador, sin tocar la copia de la app.
+  const base = new URL(self.registration.scope).pathname;
+  const isApp = url.pathname === base || url.pathname === base + "index.html";
+  if (req.mode === "navigate" && !isApp) return;
+
   // La app: primero la red (para recibir actualizaciones), si no hay conexión, la copia guardada.
   if (req.mode === "navigate") {
     e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(r => {
