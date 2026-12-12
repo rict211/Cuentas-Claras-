@@ -143,7 +143,7 @@ const CURS=["USD","COP","EUR","GBP","MXN","PEN","BRL","CLP","ARS","CAD","BOB"],L
 const RT={d:"2026-11-17",r:{USD:1,COP:3307.6,EUR:0.909,GBP:0.7585,MXN:18.1,PEN:3.408,BRL:5.15,CLP:925,ARS:1490,CAD:1.396,BOB:6.85}};
 const KEY="mp_v1";
 const IC={diezmo:"🙏",dar:"🤝",fondo:"🛟",inv:"📈",deuda:"💳",fijos:"🏠",form:"🎓",ocio:"🎉",liq:"💧"};
-const hello=()=>`<div class="hi"><div class="logo">🌱</div><h1>Mis Cuentas Claras</h1><p>${t("Tu dinero con propósito")}</p><ul><li>${t("Reparte tu ingreso en segundos")}</li><li>${t("Metas de ahorro, inversión y fondo de emergencia")}</li><li>${t("Privado: tus datos se quedan en tu teléfono")}</li></ul></div>`;
+const hello=()=>`<div class="hi"><div class="logo"><img src="icon-512.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><h1>Mis Cuentas Claras</h1><p>${t("Tu dinero con propósito")}</p><ul><li>${t("Reparte tu ingreso en segundos")}</li><li>${t("Metas de ahorro, inversión y fondo de emergencia")}</li><li>${t("Privado: tus datos se quedan en tu teléfono")}</li></ul></div>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -380,7 +380,7 @@ function vAju(){
  <p class="mut"><small>${t("El Excel exportado se puede importar de nuevo. Al importar se reemplazan tus movimientos actuales.")}</small></p>
  <button class="sec" data-a="th">${f("Tema: {0}",t(S.th==="light"?"claro":S.th==="dark"?"oscuro":"automático"))}</button>
  <button class="sec" data-a="rst" style="color:var(--bad)">${RS?t("¿Seguro? Toca otra vez para borrar todo"):t("Borrar todos mis datos")}</button></div></details>
- <div class="about"><div class="logo sm">🌱</div><div><b>Mis Cuentas Claras</b><small>v1.0 · ${t("Tus datos son tuyos")}</small></div></div>
+ <div class="about"><div class="logo sm"><img src="icon-512.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><div><b>Mis Cuentas Claras</b><small>v1.0 · ${t("Tus datos son tuyos")}</small></div></div>
  <p class="mut" style="margin-top:14px"><small>${t("Orientación general, no asesoría financiera personalizada.")}</small></p>`}
 
 function R(){document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
