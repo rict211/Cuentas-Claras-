@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.goclaras.twa",
+      "sha256_cert_fingerprints": [
+        "53:C7:47:98:8D:CF:4B:18:DF:27:C2:D5:77:0B:50:AB:89:ED:7C:B0:78:24:EC:B9:AE:47:83:36:D0:24:7E:CB"
+      ]
+    }
+  }
+]
