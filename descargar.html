@@ -44,5 +44,25 @@ a{color:#8ff0bd}
 
 <p class="note" style="margin-top:24px"><a href="./">Volver a la app</a> · <a href="privacidad.html">Privacidad</a></p>
 </main>
+<script>
+// Contador de visitas (GoatCounter, sin cookies), igual que index.html. Envía la query (UTM) para las campañas.
+const GC="cuentasclarasapp";
+(function(){
+  if(!GC||navigator.doNotTrack==="1"||!navigator.onLine)return;
+  try{
+    const u=new URL("https://"+GC+".goatcounter.com/count");
+    u.searchParams.set("p","/descargar");
+    u.searchParams.set("t",document.title);
+    u.searchParams.set("r",document.referrer||"");
+    if(location.search)u.searchParams.set("q",location.search);
+    u.searchParams.set("s",screen.width+","+screen.height+","+(devicePixelRatio||1));
+    u.searchParams.set("rnd",Math.random().toString(36).slice(2,8));
+    new Image().src=u.href;
+  }catch(e){}
+  document.querySelector('a.btn[download]')?.addEventListener("click",function(){
+    try{const u=new URL("https://"+GC+".goatcounter.com/count");u.searchParams.set("p","/evento/descarga-apk");u.searchParams.set("t","descarga-apk");u.searchParams.set("e","true");u.searchParams.set("rnd",Math.random().toString(36).slice(2,8));new Image().src=u.href}catch(e){}
+  });
+})();
+</script>
 </body>
 </html>
