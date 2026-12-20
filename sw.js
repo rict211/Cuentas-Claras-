@@ -1,6 +1,6 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v14";
+const VERSION = "cc-v16";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js"];
 // Caché aparte con los recordatorios de pago; no se borra al actualizar.
 const AVISOS = "cc-avisos";
@@ -70,11 +70,13 @@ async function revisarAvisos() {
   if (!r) return;
   const s = await r.json(), d = new Date();
   const hoy = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const ahora = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   const enFoco = s.fc === -1 || s.fc > Date.now();
   s.sent = s.sent || {}; s.held = s.held || [];
-  // Por cada pago, el aviso más reciente que ya toca (misma regla que avPick en index.html).
+  // Por cada pago, el aviso más reciente que ya toca (misma regla que avPick en index.html):
+  // desde su día a la hora elegida. Como el teléfono decide cuándo revisar, puede salir más tarde.
   const por = {};
-  for (const ev of s.ev || []) if (ev.at <= hoy && ev.hasta >= hoy) {
+  for (const ev of s.ev || []) if ((ev.at < hoy || (ev.at === hoy && (ev.hora || "00:00") <= ahora)) && ev.hasta >= hoy) {
     const id = ev.k.split("|")[0];
     if (!por[id] || ev.k.endsWith("|h")) por[id] = ev;
   }
