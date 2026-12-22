@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://goclaras.com/sitemap.xml

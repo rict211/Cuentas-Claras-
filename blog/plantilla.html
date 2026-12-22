@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PLANTILLA para artículos cortos del blog.
+     Para un artículo nuevo: copia este archivo como blog/nombre-del-tema.html,
+     cambia el título, la descripción, la dirección canónica y el texto,
+     quita la línea "noindex" y agrega la dirección a sitemap.xml. -->
+<meta name="robots" content="noindex">
+<title>Título del artículo · Mis Cuentas Claras</title>
+<meta name="description" content="Una o dos frases con lo que la persona aprende en este artículo.">
+<link rel="canonical" href="https://goclaras.com/blog/nombre-del-tema.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Título del artículo">
+<meta property="og:description" content="Una o dos frases con lo que la persona aprende.">
+<meta property="og:image" content="https://goclaras.com/og-imagen.png">
+<meta name="theme-color" content="#0f5b4a">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<style>
+:root{--bg:#f1f4f0;--card:#fbfcfa;--ink:#14231e;--mut:#5d6d66;--brand:#0f5b4a;--on:#fff;--line:#d8e0da;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--line:#26362f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 20px 48px}
+a{color:var(--brand)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:var(--ink);margin-bottom:24px}
+.brand img{width:32px;height:32px;border-radius:9px}
+h1{font-size:2.1rem;line-height:1.15;margin:0 0 8px}
+h2{font-size:1.35rem;margin:30px 0 8px}
+.mut{color:var(--mut)}
+.app{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:32px 0}
+.cta{display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:var(--brand);color:var(--on);font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="../inicio"><img src="../icon-192.png" alt="" width="32" height="32">Mis Cuentas Claras</a>
+<article>
+  <h1>Título del artículo</h1>
+  <p class="mut">22 de diciembre de 2026 · 3 minutos de lectura</p>
+  <p>Primer párrafo: la respuesta corta a lo que la persona buscó en Google.</p>
+  <h2>Subtítulo 1</h2>
+  <p>Texto.</p>
+  <h2>Subtítulo 2</h2>
+  <p>Texto.</p>
+  <div class="app">
+    <b>Hazlo en la app, gratis</b>
+    <p class="mut" style="margin:4px 0 0">Una frase que une el tema del artículo con la app.</p>
+    <a class="cta" href="../?v=blog-nombre-del-tema">Empieza gratis</a>
+  </div>
+</article>
+<p class="mut" style="font-size:.9rem">Orientación general, no asesoría financiera personalizada. <a href="../privacidad.html">Privacidad</a></p>
+</main>
+</body>
+</html>
