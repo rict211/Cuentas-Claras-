@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis Cuentas Claras · App gratis para hacer tu presupuesto</title>
+<meta name="description" content="Reparte tu sueldo por porcentajes, anota tus gastos y mira cuánto te queda en cada categoría antes de fin de mes. Gratis, sin cuenta y tus datos se quedan en tu teléfono.">
+<link rel="canonical" href="https://goclaras.com/inicio">
+<meta name="theme-color" content="#0f5b4a">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="Mis Cuentas Claras">
+<meta property="og:title" content="Sabe cuánto te queda antes de fin de mes">
+<meta property="og:description" content="App gratis para repartir tu ingreso, anotar tus gastos y recordar tus pagos. Sin cuenta, tus datos se quedan en tu teléfono.">
+<meta property="og:url" content="https://goclaras.com/inicio">
+<meta property="og:image" content="https://goclaras.com/og-imagen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Mis Cuentas Claras","applicationCategory":"FinanceApplication","operatingSystem":"Android, iOS, Web","url":"https://goclaras.com/","inLanguage":"es","description":"App de presupuesto personal: reparte tu ingreso por porcentajes, registra tus gastos y recuerda tus pagos. Tus datos se guardan solo en tu teléfono.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#f1f4f0;--card:#fbfcfa;--ink:#14231e;--mut:#5d6d66;--brand:#0f5b4a;--on:#fff;--soft:#e3ece6;--bad:#b53a3a;--line:#d8e0da;--track:#e1e8e3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--soft:#1b2a25;--bad:#ea8379;--line:#26362f;--track:#22312b;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;color:var(--ink)}
+.brand img{width:36px;height:36px;border-radius:10px}
+.top nav a{font-size:.95rem;margin-left:16px;text-decoration:none;color:var(--mut)}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,7vw,3.4rem);font-weight:850}
+h2{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;margin-bottom:10px}
+h3{font-size:1.15rem;font-weight:750;margin-bottom:6px}
+.mut{color:var(--mut)}
+.hero{display:grid;gap:28px;align-items:center;padding:20px 0 44px}
+@media(min-width:820px){.hero{grid-template-columns:1.1fr .9fr;padding:48px 0 64px}}
+.hero p.lead{font-size:1.15rem;color:var(--mut);margin:16px 0 22px;max-width:34em}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:14px;background:var(--brand);color:var(--on);font-weight:800;font-size:1.1rem;text-decoration:none;box-shadow:0 6px 18px rgba(15,91,74,.25)}
+.cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sub{display:block;margin-top:12px;font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding:0;list-style:none}
+.chips li{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:.88rem}
+/* Teléfono de ejemplo, dibujado con CSS (no es una captura) */
+.phone{justify-self:center;width:min(300px,82vw);border-radius:38px;background:#14231e;padding:12px;box-shadow:0 24px 60px rgba(20,35,30,.28)}
+.scr{background:var(--card);border-radius:28px;padding:20px 16px 18px;font-size:13px;color:var(--ink)}
+.scr .m{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.scr .big{font-size:26px;font-weight:800;margin:6px 0 2px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:10px 0 14px}
+.bar i{display:block}
+.cat{padding:9px 0 9px 10px;border-left:4px solid var(--c);border-bottom:1px solid var(--line)}
+.cat .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.cat .h span{font-weight:400;color:var(--mut)}
+.tr{height:6px;border-radius:3px;background:var(--track);margin-top:6px;overflow:hidden}
+.tr b{display:block;height:100%;background:var(--c)}
+.cat.over .tr b{background:var(--bad)}
+.cat.over small{color:var(--bad);font-weight:600}
+.cap{text-align:center;font-size:.8rem;color:var(--mut);margin-top:10px}
+section{padding:44px 0}
+.alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid3{display:grid;gap:16px;margin-top:22px}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px}
+.alt .card{background:var(--bg)}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.card p{margin:0;color:var(--mut)}
+.priv{display:grid;gap:14px;margin-top:18px;padding:0;list-style:none}
+@media(min-width:760px){.priv{grid-template-columns:repeat(3,1fr)}}
+.priv li{padding-left:28px;position:relative}
+.priv li:before{content:"✓";position:absolute;left:0;color:var(--brand);font-weight:900}
+.plans{display:grid;gap:16px;margin-top:22px}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.plan.rec{border:2px solid var(--brand)}
+.tag{align-self:flex-start;background:var(--brand);color:var(--on);font-size:.75rem;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.price{font-size:1.9rem;font-weight:850;margin:6px 0 2px}
+.price small{font-size:.95rem;font-weight:500;color:var(--mut)}
+.plan ul{padding-left:20px;margin:14px 0 0;color:var(--mut)}
+.plan li{margin:5px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 18px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:16px 0;list-style-position:outside}
+details p{margin:0 0 16px;color:var(--mut)}
+.final{text-align:center}
+.final p{color:var(--mut);margin:8px 0 22px}
+footer{padding:28px 0 40px;font-size:.9rem;color:var(--mut)}
+footer a{color:var(--mut);margin-right:16px}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="top">
+  <a class="brand" href="inicio"><img src="icon-192.png" alt="" width="36" height="36">Mis Cuentas Claras</a>
+  <nav><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a></nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Sabe cuánto te queda antes de fin de mes</h1>
+    <p class="lead">Reparte tu sueldo por porcentajes, anota tus gastos y mira en cada categoría cuánto te queda. Gratis, sin cuenta y tus datos se quedan en tu teléfono.</p>
+    <a class="cta" href="./?v=web-inicio" data-gc="empieza-gratis-arriba">Empieza gratis</a>
+    <span class="sub mut">Se abre en tu navegador, sin descargar nada. ¿Prefieres instalarla en Android? <a href="descargar.html" data-gc="ir-descargar-apk">Descarga el APK</a>.</span>
+    <ul class="chips"><li>Sin cuenta ni contraseña</li><li>Funciona sin internet</li><li>En pesos y 10 monedas más</li></ul>
+  </div>
+
+  <figure style="margin:0">
+    <div class="phone" aria-hidden="true">
+      <div class="scr">
+        <div class="m"><span>Diciembre</span><span>Resumen</span></div>
+        <div class="big">$2.500.000</div>
+        <div class="m"><span>Ingreso del mes</span><span>Plan Equilibrado</span></div>
+        <div class="bar"><i style="flex:10;background:#7b5ea7"></i><i style="flex:5;background:#c2528b"></i><i style="flex:15;background:#1f7a8c"></i><i style="flex:10;background:#2e7d32"></i><i style="flex:5;background:#c0392b"></i><i style="flex:35;background:#5c6b73"></i><i style="flex:5;background:#d98e04"></i><i style="flex:10;background:#3d7be0"></i><i style="flex:5;background:#8a9a5b"></i></div>
+        <div class="cat" style="--c:#5c6b73"><div class="h">Gastos fijos <span>$875.000</span></div><div class="tr"><b style="width:82%"></b></div><small class="mut">Te quedan $157.500</small></div>
+        <div class="cat over" style="--c:#3d7be0"><div class="h">Ocio <span>$250.000</span></div><div class="tr"><b style="width:100%"></b></div><small>Excedido por $45.000</small></div>
+        <div class="cat" style="--c:#1f7a8c"><div class="h">Fondo de emergencia <span>$375.000</span></div><div class="tr"><b style="width:40%"></b></div><small class="mut">Llevas $150.000</small></div>
+        <div class="cat" style="--c:#2e7d32;border-bottom:0"><div class="h">Inversión <span>$250.000</span></div><div class="tr"><b style="width:60%"></b></div><small class="mut">Llevas $150.000</small></div>
+      </div>
+    </div>
+    <figcaption class="cap">Ejemplo con cifras inventadas</figcaption>
+  </figure>
+</div>
+</main>
+</div>
+
+<section class="alt">
+  <div class="w">
+    <h2>Todo lo que necesitas para que tu plata alcance</h2>
+    <p class="mut">Sin hojas de cálculo ni cuentas de banco conectadas.</p>
+    <div class="grid3">
+      <div class="card"><div class="ic" aria-hidden="true">🧩</div><h3>Reparte tu ingreso en segundos</h3><p>Elige un plan listo, como Equilibrado, Con deuda o Sin deuda, o arma el tuyo por porcentajes. La app te dice cuánto va a cada categoría.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">📊</div><h3>Mira cuánto te queda</h3><p>Cada gasto que anotas se descuenta de su categoría. Si te pasas, la barra se pone roja y te dice por cuánto, con una sugerencia para recortar.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🔔</div><h3>Recuerda tus pagos</h3><p>Anota el día y la hora de tus gastos fijos y deudas. Al abrir la app ves tus próximos pagos, y si lo permites, te llega un aviso. Gratis hasta 3 pagos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>Tus datos son tuyos</h2>
+    <p class="mut">Mis Cuentas Claras no te pide correo, contraseña ni acceso a tu banco.</p>
+    <ul class="priv">
+      <li><b>Se guardan solo en tu teléfono.</b> No los vemos ni los recibimos.</li>
+      <li><b>Copia de seguridad y Excel.</b> Pásalos a otro teléfono o llévatelos cuando quieras.</li>
+      <li><b>Borra todo con un toque</b> desde Ajustes, cuando lo necesites.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="alt" id="planes">
+  <div class="w">
+    <h2>Empieza gratis, sube a Pro si lo necesitas</h2>
+    <p class="mut">El plan Gratis no vence. Pro desbloquea todo lo demás.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Gratis</h3>
+        <div class="price">$0</div>
+        <ul>
+          <li>Reparto por porcentajes y progreso</li>
+          <li>Registro de movimientos y calculadora</li>
+          <li>Cuentas básicas y balance general</li>
+          <li>Hasta 2 categorías propias y 3 subcategorías</li>
+          <li>Hasta 3 recordatorios de pago</li>
+          <li>Copia de seguridad de tus datos</li>
+        </ul>
+      </div>
+      <div class="plan rec">
+        <span class="tag">Recomendado</span>
+        <h3>Pro anual</h3>
+        <!-- PRECIO: cambiar aquí cuando se publique el cobro en pesos -->
+        <div class="price">USD 19,99 <small>al año</small></div>
+        <ul>
+          <li>Todo lo de Gratis</li>
+          <li>Categorías y subcategorías ilimitadas</li>
+          <li>Cuentas personalizadas</li>
+          <li>Convertidor de divisas y segunda moneda</li>
+          <li>Dinero extra: reparto en un toque</li>
+          <li>Recordatorios de pago ilimitados y modo concentración</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <span class="tag">Edición limitada</span>
+        <h3>Pro Fundador</h3>
+        <!-- PRECIO: cambiar aquí cuando se publique el cobro en pesos -->
+        <div class="price">USD 29,99 <small>pago único</small></div>
+        <ul>
+          <li>Todo lo de Pro, de por vida</li>
+          <li>Solo para los primeros 200 compradores</li>
+          <li>No incluye funciones con costo mensual, como la conexión con bancos</li>
+        </ul>
+      </div>
+    </div>
+    <p class="mut" style="margin-top:16px;font-size:.92rem">Compras Pro dentro de la app, en Planes, donde ves las formas de pago disponibles.</p>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="w" style="max-width:760px">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Es gratis de verdad?</summary><p>Sí. El plan Gratis no vence y no te pide tarjeta. Solo pagas si quieres las funciones de Pro.</p></details>
+    <details><summary>¿Necesito crear una cuenta?</summary><p>No. Abres la app y empiezas. No te pedimos correo ni contraseña.</p></details>
+    <details><summary>¿Dónde quedan mis datos?</summary><p>Solo en tu teléfono, en el navegador o la app donde la usas. No los guardamos en ningún servidor. Por eso, si cambias de teléfono, genera una copia de seguridad en Ajustes y pégala en el nuevo.</p></details>
+    <details><summary>¿Se conecta con mi banco?</summary><p>No. Tú anotas tus gastos, o los importas desde Excel con la plantilla de la app. Así nadie tiene acceso a tus cuentas.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Sí, después de abrirla una vez. Solo las tasas de cambio en vivo necesitan conexión.</p></details>
+    <details><summary>¿Cómo la instalo en mi teléfono?</summary><p>En Android puedes <a href="descargar.html">descargar el APK</a> o, desde Chrome, tocar el menú y elegir «Instalar app». En iPhone, ábrela en Safari, toca Compartir y luego «Agregar a inicio».</p></details>
+    <details><summary>¿Está en Google Play?</summary><p>Todavía no. Estamos en la revisión que Google pide a las apps nuevas. Mientras tanto puedes usarla en el navegador o con el APK.</p></details>
+    <details><summary>¿Es asesoría financiera?</summary><p>No. La app te da orientación general para organizar tu dinero, no asesoría financiera personalizada.</p></details>
+    <details><summary>¿Cómo los contacto?</summary><p>Escríbenos a <a href="mailto:SoporteCuentasClarasApp@proton.me">SoporteCuentasClarasApp@proton.me</a>.</p></details>
+  </div>
+</section>
+
+<section class="alt final">
+  <div class="w">
+    <h2>Empieza hoy, en menos de un minuto</h2>
+    <p>Pon tu ingreso, elige un plan y listo.</p>
+    <a class="cta" href="./?v=web-inicio-abajo" data-gc="empieza-gratis-abajo">Empieza gratis</a>
+  </div>
+</section>
+
+<div class="w">
+<footer>
+  <p><a href="privacidad.html">Privacidad</a><a href="descargar.html">Descargar APK</a><a href="roadmap.html">Lo que viene</a><a href="mailto:SoporteCuentasClarasApp@proton.me">Soporte</a></p>
+  <p>© 2026 Mis Cuentas Claras · Hecha en Colombia</p>
+</footer>
+</div>
+
+<script>
+// Contador de visitas (GoatCounter, sin cookies), igual que la app. Ver privacidad.html.
+(function(){
+  var GC="cuentasclarasapp";
+  if(!GC||navigator.doNotTrack==="1"||!navigator.onLine)return;
+  function send(p,ev){try{var u=new URL("https://"+GC+".goatcounter.com/count");u.searchParams.set("p",p);u.searchParams.set("t",ev?p.replace(/^\/[a-z]+\//,""):document.title);if(ev)u.searchParams.set("e","true");else{u.searchParams.set("r",document.referrer||"");if(location.search)u.searchParams.set("q",location.search)}u.searchParams.set("s",screen.width+","+screen.height+","+(window.devicePixelRatio||1));u.searchParams.set("rnd",Math.random().toString(36).slice(2,8));new Image().src=u.href}catch(e){}}
+  send("/inicio",0);
+  document.querySelectorAll("[data-gc]").forEach(function(a){a.addEventListener("click",function(){send("/evento/"+a.getAttribute("data-gc"),1)})});
+})();
+</script>
+</body>
+</html>
