@@ -60,7 +60,7 @@ body{background:radial-gradient(120% 55% at 50% -8%,var(--glow),var(--bg) 70%) n
 .hero{background:linear-gradient(150deg,#14735d,#082e26);color:#fff;border-radius:26px;padding:20px 20px 18px;margin:14px 0 6px;box-shadow:0 14px 30px -12px rgba(8,46,38,.55);position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07)}
 .hero small,.hero .leg{color:rgba(255,255,255,.74)}.hero .big{font-size:2.6rem;letter-spacing:-.02em}
-.hbg{display:flex;align-items:center;gap:10px;position:relative;z-index:1}.hbg .big{min-width:0;overflow-wrap:anywhere}
+.hbg{display:flex;align-items:center;gap:10px;position:relative;z-index:1}.hbg .big{min-width:0;white-space:nowrap;font-size:clamp(1.6rem,8.5vw,2.6rem)}.hbg .big.sm{font-size:clamp(1.3rem,6.8vw,2.1rem)}.hbg .cu{font-size:.5em;font-weight:600;opacity:.8;margin:0 .12em;letter-spacing:0}
 .eye{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}.eye:active{background:rgba(255,255,255,.26)}.hero .split{height:14px;margin:14px 0 10px}
 .hero .kv{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}.hero .neg{color:#ffb4a8}
 .row{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -170,6 +170,7 @@ const f=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const FM={};
 const fm=c=>{const k=S.lang+c;return FM[k]=FM[k]||new Intl.NumberFormat(S.lang,{style:"currency",currency:c,maximumFractionDigits:2})};
 const MASK="••••••",m$=x=>S.hid?MASK:fm(S.cur).format(x||0);
+const bigM=x=>{const v=m$(x);return S.hid?v:v.replace(/[^\d\s.,\u00a0\u202f\u2212+-]+/g,c=>`<span class="cu">${c}</span>`)};
 const EYE=h=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M4 4l16 16"/>':""}</svg>`;
 const conv=(x,a,b)=>x/(S.rt.r[a]||1)*(S.rt.r[b]||1);
 const pc=x=>(+x.toFixed(1)).toString().replace(".",S.lang==="en"?".":",")+"%";
@@ -195,7 +196,7 @@ function vRes(){
  if(!S.done)return hello()+insBox(1)+setup();
  const mt=S.tx.filter(inM),inc=mt.filter(x=>x.t==="in").reduce((a,x)=>a+x.a,0),out=mt.filter(x=>x.t==="out").reduce((a,x)=>a+x.a,0),base=inc||S.inc,act=S.cats.filter(c=>p[c.id]>0);
  const alt=S.cur2&&S.cur2!==S.cur?`<small>≈ ${S.hid?MASK:fm(S.cur2).format(conv(base,S.cur,S.cur2))}</small>`:"";
- let h=insBox(1)+nav+hyRes()+avRes()+tkRes()+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="hbg"><div class="big">${m$(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
+ let h=insBox(1)+nav+hyRes()+avRes()+tkRes()+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="hbg"><div class="big${m$(base).length>13?" sm":""}">${bigM(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
  <div class="split" role="img">${act.map(c=>`<i style="flex:${p[c.id]};background:${c.col}"></i>`).join("")}</div>
  <div class="leg">${act.map(c=>`<span><b style="background:${c.col}"></b>${nm(c)} ${pc(p[c.id])}</span>`).join("")}</div>
  <div class="kv"><div><small>${t("Registrado")}</small>${m$(inc)}</div><div><small>${t("Asignado")}</small>${m$(out)}</div><div><small>${t("Sin asignar")}</small><span class="${base-out<0?"neg":""}">${m$(base-out)}</span></div></div></div>${incS(mt)}<h3>${t("Plan contra realidad")}</h3>`;
