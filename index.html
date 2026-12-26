@@ -740,7 +740,7 @@ document.addEventListener("change",e=>{const el=e.target;
  if(el.id==="rt")F.dt=el.value;if(el.id==="rac")F.ac=el.value;if(el.id==="rci")F.ic=el.value;if(el.id==="rd")F.d=el.value;
  const k=el.dataset.k;if(!k)return;if(k.startsWith("rt.r.")){S.rt.au=0;S.rt.ts=0}
  const v=el.type==="checkbox"?+el.checked:el.type==="number"?(parseFloat(el.value)||0):el.value;
- if(k==="cur"&&S.done&&v&&v!==S.cur){const a=S.cur;el.disabled=true;Promise.race([live(),new Promise(r=>setTimeout(r,4e3))]).catch(()=>{}).then(()=>{if(!curMove(a,v))S.cur=v;save();R()});return}
+ if(k==="cur"&&S.done&&v&&v!==S.cur){if(!curMove(S.cur,v))S.cur=v;save();R();return}
  if(k==="pre"){if(PRE[v])S.p={...PRE[v].p};S.pre=v}
  else{const a=k.split(".");let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;if(a[0]==="p")S.pre="x";if(a[0]==="ic")o.d=0}
  save();R();if(k.startsWith("pay.")||k==="rv")setTimeout(avEval,0)});
