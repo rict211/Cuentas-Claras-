@@ -1,0 +1,36 @@
+# Prueba la app en cada pull request y en cada publicación.
+name: Pruebas de la app
+on:
+  pull_request:
+    branches: [gh-pages]
+  push:
+    branches: [gh-pages]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: La versión de sw.js cambia cuando cambia la app
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE"...HEAD -- index.html app.js qrcode.js; then
+            v() { git show "$1:sw.js" | grep -m1 'const VERSION'; }
+            if [ "$(v "$BASE")" = "$(v HEAD)" ]; then echo "::error::Sube VERSION en sw.js para que la app instalada se actualice."; exit 1; fi
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: pruebas
+      - run: npx playwright install --with-deps chromium
+        working-directory: pruebas
+      - run: npm test
+        working-directory: pruebas

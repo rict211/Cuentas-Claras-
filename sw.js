@@ -1,13 +1,13 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v33";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js"];
+const VERSION = "cc-v34";
+const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js"];
 // Caché aparte con los recordatorios de pago; no se borra al actualizar.
 const AVISOS = "cc-avisos";
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -30,6 +30,15 @@ self.addEventListener("fetch", e => {
       if (r.ok && esApp) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); }
       return r;
     }).catch(() => /\/(index\.html)?$/.test(url.pathname) ? caches.match("index.html") : caches.match(req).then(hit => hit || caches.match("index.html"))));
+    return;
+  }
+
+  // El código de la app va igual que la página: primero la red, para que las dos sean de la misma versión.
+  if (url.origin === location.origin && url.pathname.endsWith("/app.js")) {
+    e.respondWith(fetch(req.url, { cache: "no-cache" }).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("app.js", copy)); return r; }
+      return caches.match("app.js").then(hit => hit || r);
+    }).catch(() => caches.match("app.js")));
     return;
   }
 

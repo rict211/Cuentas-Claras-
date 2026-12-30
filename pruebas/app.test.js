@@ -1,0 +1,134 @@
+// Pruebas de la app en un teléfono simulado. Para correrlas: cd pruebas && npm ci && npm test
+const { test, before, after } = require("node:test"), assert = require("node:assert/strict");
+const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
+const { chromium, devices } = require("playwright");
+
+const RAIZ = path.join(__dirname, ".."), TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+let srv, nav, URL_;
+before(async () => {
+  srv = http.createServer((q, r) => {
+    let u = new URL(q.url, "http://x").pathname; if (u === "/") u = "/index.html";
+    if (u === "/marco") { r.writeHead(200, { "content-type": TIPOS[".html"] }); return r.end('<iframe src="/" width="400" height="600"></iframe>'); }
+    const f = path.normalize(path.join(RAIZ, u));
+    if (!f.startsWith(RAIZ + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { "content-type": TIPOS[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f));
+  });
+  await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
+  URL_ = `http://localhost:${srv.address().port}`; nav = await chromium.launch();
+});
+after(async () => { await nav.close(); srv.close(); });
+
+// Abre la app con un presupuesto ya creado. Falla si hay errores o si las reglas de seguridad (CSP) bloquean algo.
+function prueba(nombre, fn, { sw = "block", armar = true } = {}) {
+  test(nombre, async () => {
+    const c = await nav.newContext({ ...devices["Pixel 7"], locale: "es-CO", serviceWorkers: sw }), p = await c.newPage(), malos = [];
+    p.setDefaultTimeout(8000);
+    p.on("pageerror", e => malos.push(e.message));
+    p.on("console", m => { if (/Content Security Policy/.test(m.text())) malos.push(m.text()); });
+    await c.route(u => u.hostname !== "localhost", r => r.abort());
+    try {
+      if (armar) {
+        await p.clock.install(); await p.goto(URL_);
+        await p.evaluate(() => { S.done = 1; S.cur = "COP"; S.inc = 2000000; save(); T = "reg"; R(); });
+      }
+      await fn(p, c, malos); assert.deepEqual(malos, []);
+    } finally { await c.close(); }
+  });
+}
+const aviso = p => p.locator("#ts").innerText(), cuantos = p => p.evaluate(() => S.tx.length);
+async function anotar(p, monto, nota = "") {
+  await p.fill("#rn", nota); await p.fill("#ra", ""); await p.locator("#ra").click(); await p.keyboard.type(monto); await p.click("[data-a=add]");
+}
+const abrirTodo = p => p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
+
+prueba("no guarda montos ni fechas que no sirven", async p => {
+  for (const [m, re] of [["", /mayor que cero/], ["20.000", /2 decimales/], ["1.234.567", /puntos/], ["-5", /mayor/], ["9999999999999", /grande/]]) {
+    await anotar(p, m); assert.match(await aviso(p), re, m); assert.equal(await cuantos(p), 0, m);
+  }
+  await p.fill("#ra", "5"); await p.fill("#rd", "0202-12-01"); await p.click("[data-a=add]");
+  assert.match(await aviso(p), /año/); assert.equal(await cuantos(p), 0);
+});
+prueba("avisa de un movimiento igual y deja guardarlo", async p => {
+  await anotar(p, "20000", "Café"); assert.equal(await cuantos(p), 1);
+  await anotar(p, "20000", "Café"); assert.match(await aviso(p), /igual/); assert.equal(await cuantos(p), 1);
+  await p.click("#ts button"); assert.equal(await cuantos(p), 2);
+  await anotar(p, "20000", "Pan"); assert.equal(await cuantos(p), 3);
+});
+prueba("deshace los borrados y quita el aviso a los 10 segundos", async p => {
+  for (const n of ["a", "b", "c"]) await anotar(p, "100", n);
+  const antes = await p.evaluate(() => JSON.stringify(S.tx));
+  await p.locator("[data-a=del]").first().click(); await p.locator("[data-a=del]").first().click();
+  assert.match(await aviso(p), /2 movimientos/); await p.click("[data-a=tab][data-v=res]"); await p.click("#ts button");
+  assert.equal(await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.mp_v1).tx)), antes);
+  await p.click("[data-a=tab][data-v=his]"); await p.locator("[data-a=del]").first().click();
+  await p.clock.fastForward(10500); assert.equal(await aviso(p), ""); assert.equal(await cuantos(p), 2);
+});
+prueba("suma en centavos exactos y reparte todo el dinero extra", async p => {
+  assert.equal(await p.evaluate(() => suA([{ a: .1 }, { a: .2 }])), .3);
+  assert.equal(await p.evaluate(() => {
+    S.ex.a = 100.01; const b = document.createElement("button"); b.dataset.a = "xr"; document.body.append(b); b.click(); b.remove();
+    return suA(S.tx.filter(x => x.t === "out"));
+  }), 100.01);
+});
+prueba("valida el ingreso, las metas y las deudas", async p => {
+  await p.evaluate(() => { T = "aju"; R(); }); await abrirTodo(p);
+  const inc = p.locator("[data-k=incp],[data-k=inc]").first();
+  await inc.fill("2.000"); await inc.blur(); assert.equal(await p.evaluate(() => S.inc), 2000000);
+  await inc.fill("2500000"); await inc.blur(); assert.equal(await p.evaluate(() => S.inc), 2500000);
+  await p.evaluate(() => { T = "met"; R(); }); await abrirTodo(p);
+  await p.fill("#gon", "Viaje"); await p.fill("#goa", "1.000"); await p.click("[data-a=goa]"); assert.equal(await p.evaluate(() => S.go.length), 0);
+  await p.fill("#goa", "1000000"); await p.click("[data-a=goa]"); assert.equal(await p.evaluate(() => S.go.length), 1);
+  await p.evaluate(() => { S.cur = "USD"; S.db = [{ id: "d1", n: "Tarjeta", b: 100.123456, c: 500, i: 3, iu: "m", d: td(), ts: Date.now() - 1e6 }]; R(); }); await abrirTodo(p);
+  await p.clock.fastForward(1000); await p.click("[data-a=dbp]"); assert.equal(await p.evaluate(() => dbNow(S.db[0])), 0);
+});
+prueba("registra por frase y cuenta los repetidos de un Excel", async p => {
+  await p.fill("#voq", "almuerzo 20 mil guardar cambio"); await p.click("[data-a=vou]");
+  assert.deepEqual(await p.evaluate(() => S.tx.map(x => x.a)), [20000]);
+  const m = await p.evaluate(() => { const g = ["2026-12-01", "Gasto", "Ocio", "20.000", "a"]; return xImport([{ r: [["Fecha", "Tipo", "Categoría", "Monto", "Nota"], g, g] }]); });
+  assert.match(m, /repetidos en el archivo: 1/); assert.equal(await cuantos(p), 2);
+});
+prueba("bloquea con PIN, cifra lo guardado y vuelve a abrir", async p => {
+  await anotar(p, "4321", "Secreto"); await p.evaluate(() => lkDo("pin"));
+  await p.fill("#lki", "482915"); await p.fill("#lkj", "482915"); if (await p.locator("#lkj").count()) await p.click("#lkgo").catch(() => {});
+  await p.waitForSelector("#lkc"); await p.check("#lkk"); await p.click("#lkgo"); await p.waitForFunction(() => DK && !LS);
+  const disco = await p.evaluate(() => JSON.stringify(localStorage)); assert.ok(!disco.includes("Secreto")); assert.ok(!disco.includes("mp_v1"));
+  await p.reload(); assert.equal(await cuantos(p), 0);
+  await p.fill("#lki", "111222"); await p.waitForFunction(() => /incorrecto/.test(document.body.innerText)); assert.equal(await cuantos(p), 0);
+  await p.fill("#lki", "482915"); await p.waitForFunction(() => S.tx.length === 1 && S.tx[0].n === "Secreto");
+});
+prueba("restaura una copia buena y rechaza una alterada", async p => {
+  await anotar(p, "50", "Copia"); const r = await p.evaluate(() => {
+    const x = JSON.parse(JSON.stringify(S)); bkRead(JSON.stringify(x)); const buena = !!BR;
+    x.cats[0].col = '"><img src=x onerror=alert(1)>'; bkRead(JSON.stringify(x)); return [buena, !!BR];
+  }); assert.deepEqual(r, [true, false]);
+});
+prueba("un código escondido en una nota no corre", async p => {
+  await anotar(p, "50", '<img src=x onerror="window.MAL=1">'); await p.click("[data-a=tab][data-v=his]");
+  assert.equal(await p.locator("#app img").count(), 0); assert.equal(await p.evaluate(() => window.MAL), undefined);
+});
+prueba("las reglas de la página bloquean código metido a la fuerza", async (p, c, malos) => {
+  await p.evaluate(() => {
+    const s = document.createElement("script"); s.textContent = "window.MAL=1"; document.body.append(s);
+    const f = document.createElement("iframe"); f.srcdoc = "<script>parent.MAL=2</" + "script>"; document.body.append(f);
+    const d = document.createElement("div"); d.innerHTML = '<img src="data:x" onerror="window.MAL=3">'; document.body.append(d);
+  });
+  await p.waitForFunction(() => true); await new Promise(ok => setTimeout(ok, 500));
+  assert.equal(await p.evaluate(() => window.MAL), undefined); assert.ok(malos.length >= 2); malos.length = 0;
+});
+prueba("todas las pantallas abren en los tres idiomas", async p => {
+  for (const l of ["es", "en", "pt"]) for (const v of ["res", "his", "met", "reg", "div", "aju", "plan"]) {
+    await p.evaluate(([l, v]) => { S.lang = l; T = v; R(); }, [l, v]); assert.ok((await p.locator("#app").innerText()).length > 40, l + v);
+  }
+});
+prueba("no se abre dentro de otra página", async (p, c, malos) => {
+  await p.goto(URL_ + "/marco"); const f = p.frameLocator("iframe");
+  await f.locator("a", { hasText: "Abrir Mis Cuentas Claras" }).waitFor(); assert.equal(await f.locator("#tabs button").count(), 0);
+  assert.equal(malos.length, 1); malos.length = 0;
+}, { armar: false });
+prueba("abre sin internet después de la primera visita", async (p, c) => {
+  await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.waitForFunction(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match("app.js")) return !!navigator.serviceWorker.controller; });
+  await c.setOffline(true); await p.reload(); await p.locator("#app button").first().waitFor();
+}, { sw: "allow", armar: false });
+for (const f of ["inicio", "descargar", "privacidad", "roadmap"])
+  prueba(`${f}.html abre sin que sus reglas bloqueen nada`, async p => { await p.goto(`${URL_}/${f}.html`); assert.ok((await p.locator("body").innerText()).length > 100); }, { armar: false });
