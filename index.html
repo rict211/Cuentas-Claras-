@@ -583,7 +583,14 @@ function fcAju(){const ni=S.pay.filter(p=>p.imp).length,imp=S.pay.length?`<p cla
  if(!PRO)return lock("Modo concentración");
  return `<p class="mut">${t("Pausa los recordatorios y deja pasar solo los pagos que marques con ⭐ como importantes. Lo demás espera y te lo mostramos cuando salgas.")}</p><div class="seg">${[["1h","1 hora"],["am","Hasta mañana"],["on","Hasta que lo apague"]].map(([k,n])=>`<button data-a="fcon" data-v="${k}">${t(n)}</button>`).join("")}</div>${imp}`}
 
-function R(){document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",his:"historial",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,his:vHis,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
+// Al tocar un botón justo después de escribir, el navegador lanza «change» entre la presión y el «click».
+// Si se redibuja en ese momento, el botón desaparece y el toque se pierde: se espera a que termine el toque.
+let PD=0,RP=0;
+const RL=el=>{if(PD&&el.tagName==="INPUT"&&el.type!=="checkbox")RP=1;else R()},rFlush=()=>{if(RP)R()};
+addEventListener("mousedown",()=>{PD=1},true);
+addEventListener("mouseup",()=>{PD=0;setTimeout(rFlush,50)},true);
+addEventListener("click",rFlush);
+function R(){RP=0;document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",his:"historial",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,his:vHis,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
  $("#tabs").innerHTML=[["res","◔","Resumen"],["his","☰","Historial"],["met","◎","Progreso"],["reg","＋","Registrar"],["div","⇄","Divisas"],["aju","⚙","Ajustes"]].map(([k,i,n])=>`<button data-a="tab" data-v="${k}" class="${k===T?"on ":""}${k==="reg"?"fab":""}"><span>${i}</span>${t(n)}</button>`).join("");
  if(T==="div"){cvr();tvMount();autoLive()}
  if(T==="plan"&&!PRO&&BTC.addr&&BTC.wa){btcPrice();btcQR()}}
@@ -816,7 +823,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="k"){const m={"÷":"/","×":"*","−":"-"};if(v==="C")CL.e="";else if(v==="⌫")CL.e=CL.e.slice(0,-1);else if(v==="="){const r=ev(CL.e);if(r!==null)CL.e=String(r)}else CL.e+=m[v]||v;const r=ev(CL.e);$("#cx").textContent=CL.e;$("#cr").textContent=r===null?"":r;return}
  else if(a==="ok"){const r=ev(CL.e);if(r===null)return;if(CL.t==="ra")F.a=String(r);else S.ex.a=r;CL.o=0}
  else if(a==="cc"){CL.o=0}
- else if(a==="exp"){const x=$("#bk");x.value=JSON.stringify(S);x.focus();x.select();return}
+ else if(a==="exp"){rFlush();const x=$("#bk");x.value=JSON.stringify(S);x.focus();x.select();return}
  else if(a==="imp"){bkRead($("#bk").value);R();return}
  else if(a==="bks"){bkSave(v==="s");return}
  else if(a==="bkf"){bkPick();return}
@@ -848,7 +855,7 @@ document.addEventListener("change",e=>{const el=e.target;
  if(k==="cur"&&S.done&&v&&v!==S.cur){if(!curMove(S.cur,v))S.cur=v;save();R();return}
  if(k==="pre"){if(PRE[v])S.p={...PRE[v].p};S.pre=v}
  else{const a=k.split(".");let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;if(a[0]==="p")S.pre="x";if(a[0]==="ic")o.d=0}
- save();R();if(k.startsWith("pay.")||k==="rv")setTimeout(avEval,0)});
+ save();RL(el);if(k.startsWith("pay.")||k==="rv")setTimeout(avEval,0)});
 R();
 if(!TODO_GRATIS&&S.lic)chk(S.lic).then(ty=>{if(ty&&!S.licT){S.licT=ty;S.licAt=S.licAt||Date.now();save()}PRO=licOk(ty)?1:0;if(ty&&!PRO)LM=4;R()});
 var gcInit=1;gc(VQ?"/video/"+VQ:(matchMedia("(display-mode: standalone)").matches?"/app-instalada":"/"),0);
