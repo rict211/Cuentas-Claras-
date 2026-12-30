@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Solo se carga lo propio y el contador de visitas. Si agregas un servicio nuevo, súmalo aquí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cuentasclarasapp.goatcounter.com; manifest-src 'self'; frame-src https://tally.so; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0f5b4a">
 <meta name="description" content="Hoja de ruta pública de Mis Cuentas Claras: próximas funciones, estado y cómo votar. Public roadmap: upcoming features and voting.">
 <title>Hoja de ruta · Mis Cuentas Claras</title>
@@ -43,7 +45,7 @@ a{color:var(--brand)}
   var l=null;
   try{l=new URLSearchParams(location.search).get("lang")}catch(e){}
   if(l!=="es"&&l!=="en"){try{l=localStorage.getItem("cc-roadmap-lang")}catch(e){}}
-  if(l!=="es"&&l!=="en"){try{var s=JSON.parse(localStorage.getItem("mp_v1")||"null");if(s&&s.lang)l=s.lang}catch(e){}}
+  if(l!=="es"&&l!=="en"){try{var s=JSON.parse(localStorage.getItem("mp_v2")||localStorage.getItem("mp_v1")||"null");if(s&&s.lang)l=s.lang}catch(e){}}
   if(l!=="es"&&l!=="en"){l=(navigator.language||"es").slice(0,2)==="en"?"en":"es"}
   document.documentElement.lang=l;
 })();
@@ -93,24 +95,54 @@ a{color:var(--brand)}
     <p class="en">Pause alerts for 1 hour, until tomorrow or until you turn it off, and let through only the payments you mark as important. Included in Pro.</p>
   </div>
 
-  <h2><span class="es">Pendiente de decidir</span><span class="en">Not decided yet</span></h2>
   <div class="card">
-    <span class="tag idea"><span class="es">Por confirmar</span><span class="en">To be confirmed</span></span>
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
     <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/5"><span class="es">Alertas al acercarse al límite del presupuesto</span><span class="en">Alerts when nearing your budget limit</span></a></h3>
-    <p class="es">Aún no confirmamos si ya existen en la app. Se publicará su estado cuando lo sepamos.</p>
-    <p class="en">We haven't confirmed yet whether the app already has them. We'll post the status once we know.</p>
+    <p class="es">La app te avisa cuando una categoría de límite llega al 80% de su plan del mes, y otra vez si lo pasa. Puedes cambiarlo a 70% o 90%, o apagarlo. Gratis.</p>
+    <p class="en">The app tells you when a limit category reaches 80% of its monthly plan, and again if it goes over. You can change it to 70% or 90%, or turn it off. Free.</p>
   </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Modo quincena</span><span class="en">Paycheck mode</span></h3>
+    <p class="es">Elige si te pagan cada mes, quincena, 14 días o semana. La app reparte cada cobro y ajusta «Hoy puedes gastar» a tu próximo ingreso. Gratis.</p>
+    <p class="en">Choose monthly, twice-a-month, biweekly or weekly pay. The app splits each paycheck and adjusts "You can spend today" to your next payday. Free.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Metas de ahorro con fecha</span><span class="en">Savings goals with dates</span></h3>
+    <p class="es">Crea metas como un viaje o la matrícula y mira cuánto apartar en cada cobro para llegar a tiempo. Gratis hasta 3 metas; ilimitadas con Pro.</p>
+    <p class="en">Create goals like a trip or tuition and see how much to set aside from each paycheck to get there on time. Free for up to 3 goals; unlimited with Pro.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/7"><span class="es">Resumen con gráficos de tendencias</span><span class="en">Summary with trend charts</span></a></h3>
+    <p class="es">Mira en Resumen tus gastos, ahorro e ingresos de los últimos 6 meses y qué categorías cambiaron más. Gratis.</p>
+    <p class="en">See your spending, savings and income for the last 6 months in Summary, and which categories changed most. Free.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Registro rápido y movimientos que se repiten</span><span class="en">Quick entry and repeating entries</span></h3>
+    <p class="es">Escribe o dicta un gasto o un ingreso con su fecha, como «almuerzo 20 mil ayer», y di «guardar cambio» para guardarlo. Los gastos e ingresos que se repiten se anotan solos. Gratis.</p>
+    <p class="en">Type or say an expense or income with its date, like "lunch 20 yesterday", and say "save" to save it. Repeating expenses and income are recorded on their own. Free.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Plan para salir de deudas</span><span class="en">Debt payoff plan</span></h3>
+    <p class="es">Anota saldo, interés y cuota de cada deuda. La app te dice cuándo terminas, cuánto pagas de intereses y cuál pagar primero. Hasta 3 deudas gratis.</p>
+    <p class="en">Add each debt's balance, interest and payment. The app shows when you finish, how much interest you pay and which to pay first. Up to 3 debts free.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Bloqueo con PIN o contraseña</span><span class="en">PIN or password lock</span></h3>
+    <p class="es">Pide un PIN, una contraseña o tu huella al abrir la app y cifra tus datos en el teléfono. También puedes ponerle contraseña a tu copia de seguridad. Gratis.</p>
+    <p class="en">Asks for a PIN, a password or your fingerprint when the app opens and encrypts your data on the phone. You can also add a password to your backup. Free.</p>
+  </div>
+  <h2><span class="es">Pendiente de decidir</span><span class="en">Not decided yet</span></h2>
   <div class="card">
     <span class="tag idea">Idea</span>
     <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/6"><span class="es">Exportar fechas de pago a calendario</span><span class="en">Export due dates to your calendar</span></a></h3>
     <p class="es">Llevar tus vencimientos a la app de calendario que uses.</p>
     <p class="en">Send your due dates to whatever calendar app you use.</p>
-  </div>
-  <div class="card">
-    <span class="tag idea">Idea</span>
-    <h3><a href="https://github.com/rict211/Cuentas-Claras-/issues/7"><span class="es">Resumen con gráficos de tendencias</span><span class="en">Summary with trend charts</span></a></h3>
-    <p class="es">Ver cómo cambian tus gastos mes a mes.</p>
-    <p class="en">See how your spending changes month to month.</p>
   </div>
   <div class="card">
     <span class="tag idea">Idea</span>
