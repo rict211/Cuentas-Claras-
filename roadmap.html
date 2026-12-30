@@ -43,7 +43,7 @@ a{color:var(--brand)}
   var l=null;
   try{l=new URLSearchParams(location.search).get("lang")}catch(e){}
   if(l!=="es"&&l!=="en"){try{l=localStorage.getItem("cc-roadmap-lang")}catch(e){}}
-  if(l!=="es"&&l!=="en"){try{var s=JSON.parse(localStorage.getItem("mp_v1")||"null");if(s&&s.lang)l=s.lang}catch(e){}}
+  if(l!=="es"&&l!=="en"){try{var s=JSON.parse(localStorage.getItem("mp_v2")||localStorage.getItem("mp_v1")||"null");if(s&&s.lang)l=s.lang}catch(e){}}
   if(l!=="es"&&l!=="en"){l=(navigator.language||"es").slice(0,2)==="en"?"en":"es"}
   document.documentElement.lang=l;
 })();
@@ -128,6 +128,12 @@ a{color:var(--brand)}
     <h3><span class="es">Plan para salir de deudas</span><span class="en">Debt payoff plan</span></h3>
     <p class="es">Anota saldo, interés y cuota de cada deuda. La app te dice cuándo terminas, cuánto pagas de intereses y cuál pagar primero. Hasta 3 deudas gratis.</p>
     <p class="en">Add each debt's balance, interest and payment. The app shows when you finish, how much interest you pay and which to pay first. Up to 3 debts free.</p>
+  </div>
+  <div class="card">
+    <span class="tag"><span class="es">Disponible</span><span class="en">Available</span></span>
+    <h3><span class="es">Bloqueo con PIN o contraseña</span><span class="en">PIN or password lock</span></h3>
+    <p class="es">Pide un PIN, una contraseña o tu huella al abrir la app y cifra tus datos en el teléfono. También puedes ponerle contraseña a tu copia de seguridad. Gratis.</p>
+    <p class="en">Asks for a PIN, a password or your fingerprint when the app opens and encrypts your data on the phone. You can also add a password to your backup. Free.</p>
   </div>
   <h2><span class="es">Pendiente de decidir</span><span class="en">Not decided yet</span></h2>
   <div class="card">

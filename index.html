@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Política de seguridad: solo se cargan y contactan estos sitios, y no corre código escondido en atributos (onerror, onclick…). Si agregas un servicio nuevo, súmalo aquí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cuentasclarasapp.goatcounter.com; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://mempool.space; frame-src https://www.tradingview-widget.com https://s.tradingview.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0f5b4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -86,6 +88,7 @@ input,select,textarea{border-radius:14px;padding:12px 14px}
 .him{margin-top:18px;border-bottom:2px solid var(--ink);padding-bottom:8px}.him h3{margin:0}.him h3:first-letter{text-transform:uppercase}.him .kv{margin-top:4px;font-variant-numeric:tabular-nums}.him .kv{flex-wrap:wrap;gap:4px 12px}.him .kv div{flex:1 0 auto;font-size:.86rem;white-space:nowrap}#hl .mv{gap:6px}#hl .mv>div{min-width:0;overflow-wrap:break-word}#hl .mv>span{white-space:nowrap;font-size:.94rem}#hl .mv button{width:34px;flex:0 0 34px}.two select{min-width:0;flex:1}
 .tnc{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:14px;border-bottom:1px solid var(--line)}.tnc button{position:relative;flex:1;min-width:0;height:150px;padding:0}.tnc i{position:absolute;bottom:0;left:0;right:0;margin:0 auto;width:60%;max-width:34px;background:var(--brand);opacity:.65;border-radius:4px 4px 0 0}.tnc .on i{opacity:1}.tnc i.tns{display:flex;flex-direction:column-reverse;gap:1px;background:none;overflow:hidden}.tns u{display:block;min-height:1px}.tnl{margin-top:10px}.tnl button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;border-bottom:1px solid var(--line)}.tnl b{width:12px;height:12px;border-radius:4px;flex:0 0 12px}.tnl span{flex:1;min-width:0;overflow-wrap:anywhere}.tnl span+span{flex:0 0 auto;font-variant-numeric:tabular-nums}.tnl small{display:inline-block;min-width:3em;text-align:right}.tnl em{color:var(--mut);font-style:normal;width:.6em}.tna{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.7;pointer-events:none}.tnx{display:flex;gap:2px}.tnx span{flex:1;text-align:center;font-size:.78rem;color:var(--mut);padding-top:4px}.tnx .on{color:var(--ink);font-weight:700}.tnt{width:100%;border-collapse:collapse;font-size:.88rem}.tnt td{padding:5px 0;border-bottom:1px solid var(--line)}.tnt td+td{text-align:right;font-variant-numeric:tabular-nums}
 .tabs button{min-width:0;padding:1px 0;font-size:clamp(.6rem,3vw,.76rem)}
+.cov #app,.cov #tabs{visibility:hidden}#lkb{max-width:380px;margin:0 auto}#lkb .warn{color:var(--bad);font-size:.95rem}
 </style></head>
 <body>
 <main id="app"></main>
@@ -184,8 +187,15 @@ const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).to
 const nl=(navigator.language||"es").slice(0,2);
 const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"base",p:{...PRE.base.p},fOn:0,fix:0,gm:12,ini:{fondo:0,inv:0,liq:0,deuda:0},tx:[],ex:{a:0,p:{...XP}},th:"",cats:DEF.map(c=>({...c,d:1,sub:[]})),ic:[{id:"i1",n:"Sueldo",d:1},{id:"i2",n:"Ganancias extra",d:1},{id:"i3",n:"Otros ingresos",d:1}],acc:[{id:"efe",n:"Efectivo",t:"a",b:0,d:1},{id:"ban",n:"Cuenta bancaria",t:"a",b:0,d:1},{id:"aho",n:"Cuenta de ahorros",t:"a",b:0,d:1},{id:"tar",n:"Tarjeta de crédito",t:"p",b:0,d:1}],rt:JSON.parse(JSON.stringify(RT)),pay:[],rv:3,fc:0,fcH:[],fcX:[],nt:{},tk:[],payd:1,go:[],rec:[],recX:[],db:[],dbe:0,dbo:"a",frq:"m",qd1:15,qd2:30,paya:"",bkAt:0,bkE:30,bkZ:0,lm:80,lmX:{}});
 let S=fresh();
-try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Con el bloqueo activo los datos están cifrados en VK (ver «Seguridad» más abajo) y S queda vacío hasta entrar.
+const VK="mp_v2";let LOCKED=0,DK=null,VID="";
+const vRead=()=>{let x=null;try{x=localStorage.getItem(VK)}catch(e){}if(!x)return null;try{const r=JSON.parse(x);return r&&r.id&&r.p&&r.ct?r:{bad:1}}catch(e){return{bad:1}}};
+// ¿Lo guardado sigue siendo lo de esta pestaña? id va siempre primero en la bóveda.
+const vSame=()=>{const x=localStorage.getItem(VK)||"";return VID?x.startsWith('{"id":"'+VID+'"'):!x||!!LOCKED};
+{const v=vRead();if(v){LOCKED=1;if(LANGS[v.lang])S.lang=v.lang;if(v.th==="dark"||v.th==="light")S.th=v.th}
+ else try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}}
+// Nunca se guarda sin cifrar si el bloqueo está activo, ni encima de lo que cambió otra pestaña.
+const save=()=>{if(LOCKED)return;try{if(!vSame()){location.reload();return}if(DK)vSave();else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Todo gratis: todas las funciones desbloqueadas. Para volver al modelo Pro, pon TODO_GRATIS=0.
 const TODO_GRATIS=0;
 let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
@@ -209,7 +219,8 @@ function curUndo(){const c=CU;if(!c||S.cur!==c.b)return;const back=(L,arr,k)=>{c
 const cuMsg=()=>CU&&S.cur===CU.b?`<p class="okt" role="status">${CU.r>=1?f("Convertí tus montos de {0} a {1}: 1 {0} = {2} {1}.",CU.a,CU.b,CU.r.toLocaleString(S.lang,{maximumFractionDigits:2})):f("Convertí tus montos de {1} a {0}: 1 {0} = {2} {1}.",CU.b,CU.a,(1/CU.r).toLocaleString(S.lang,{maximumFractionDigits:2}))} <button class="sec" style="width:auto;margin:4px 0 0;padding:4px 12px" data-a="cuu">${t("Deshacer")}</button></p>`:"";
 const pc=x=>(+x.toFixed(1)).toString().replace(".",S.lang==="en"?".":",")+"%";
 const cat=id=>S.cats.find(c=>c.id===id);
-const nm=c=>c?(c.d?t(c.n):esc(c.n)):"—";
+// Siempre escapado: una copia alterada puede marcar como «de fábrica» (d) un nombre con código.
+const nm=c=>c?esc(c.d?t(c.n):c.n):"—";
 function eff(){const p={};S.cats.forEach(c=>p[c.id]=S.p[c.id]||0);if(S.fOn&&S.inc>0){p.fijos=S.fix/S.inc*100;let o=0;for(const c of S.cats)if(c.id!=="liq")o+=p[c.id]||0;p.liq=Math.max(0,100-o)}return p}
 const sum=(id,g)=>S.tx.filter(x=>x.t==="out"&&x.c===id&&(!g||g(x))).reduce((a,x)=>a+x.a,0);
 const inM=x=>x.d.slice(0,7)===M;
@@ -230,7 +241,7 @@ function vRes(){
  if(!S.done)return hello()+insBox(1)+setup();
  const mt=S.tx.filter(inM),inc=mt.filter(x=>x.t==="in").reduce((a,x)=>a+x.a,0),out=mt.filter(x=>x.t==="out").reduce((a,x)=>a+x.a,0),base=inc||S.inc,act=S.cats.filter(c=>p[c.id]>0);
  const alt=S.cur2&&S.cur2!==S.cur?`<small>≈ ${S.hid?MASK:fm(S.cur2).format(conv(base,S.cur,S.cur2))}</small>`:"";
- let h=insBox(1)+nav+hyRes()+pyRes()+rcRes()+lmRes()+avRes()+tkRes()+bkRes()+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="hbg"><div class="big${m$(base).length>13?" sm":""}">${bigM(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
+ let h=insBox(1)+nav+hyRes()+pyRes()+rcRes()+sgRes()+lmRes()+avRes()+tkRes()+bkRes()+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="hbg"><div class="big${m$(base).length>13?" sm":""}">${bigM(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
  <div class="split" role="img">${act.map(c=>`<i style="flex:${p[c.id]};background:${c.col}"></i>`).join("")}</div>
  <div class="leg">${act.map(c=>`<span><b style="background:${c.col}"></b>${nm(c)} ${pc(p[c.id])}</span>`).join("")}</div>
  <div class="kv"><div><small>${t("Registrado")}</small>${m$(inc)}</div><div><small>${t("Asignado")}</small>${m$(out)}</div><div><small>${t("Sin asignar")}</small><span class="${base-out<0?"neg":""}">${m$(base-out)}</span></div></div></div>${incS(mt)}${tnRes()}<h3>${t("Plan contra realidad")}</h3>`;
@@ -243,11 +254,15 @@ function vRes(){
  if(Math.abs(tot-100)>.05)h+=`<p class="warn">${f("Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.",pc(tot))}</p>`;
  return h}
 
-const an=a=>a?(a.d?t(a.n):esc(a.n)):"—";
-const ian=c=>c.d?t(c.n):esc(c.n);
+const an=a=>a?esc(a.d?t(a.n):a.n):"—";
+const ian=c=>esc(c.d?t(c.n):c.n);
 function incS(mt){const ib={};mt.filter(x=>x.t==="in"&&x.ic).forEach(x=>ib[x.ic]=(ib[x.ic]||0)+x.a);const e=Object.entries(ib).map(([k,v])=>{const c=S.ic.find(q=>q.id===k);return c?ian(c)+" "+m$(v):""}).filter(Boolean);return e.length?`<p class="mut"><small>${e.join(" · ")}</small></p>`:""}
 const acn=id=>an(S.acc.find(a=>a.id===id)||S.acc[0]);
-const ev=q=>{try{if(!/^[0-9+\-*/.() ]+$/.test(q))return null;const r=Function("return ("+q+")")();return isFinite(r)?+r.toFixed(8):null}catch(e){return null}};
+// Calculadora: + − × ÷ y paréntesis, sin ejecutar texto como código.
+const ev=q=>{const W=String(q).match(/\d+\.?\d*|\.\d+|[-+*/()]/g)||[];if(W.join("")!==String(q).replace(/ /g,""))return null;let i=0;
+ const at=()=>{const w=W[i++];if(w==="-")return-at();if(w==="+")return at();if(w==="("){const x=su();if(W[i++]!==")")throw 0;return x}if(!w||!/\d/.test(w))throw 0;return+w},
+  mu=()=>{let x=at();while(W[i]==="*"||W[i]==="/")x=W[i++]==="*"?x*at():x/at();return x},su=()=>{let x=mu();while(W[i]==="+"||W[i]==="-")x=W[i++]==="+"?x+mu():x-mu();return x};
+ try{const r=su();return i===W.length&&isFinite(r)?+r.toFixed(8):null}catch(e){return null}};
 function calc(){const r=ev(CL.e);return `<div class="cal" role="dialog" aria-label="${t("Calculadora")}"><div class="dsp"><small id="cx">${esc(CL.e)}</small><div id="cr">${r===null?"":r}</div></div><div class="cg4">${["7","8","9","÷","4","5","6","×","1","2","3","−","C","0",".","+","⌫","="].map(k=>`<button data-a="k" data-v="${k}" class="${"÷×−+".includes(k)?"op":""}">${k}</button>`).join("")}<button class="pri" style="grid-column:span 2;margin:0" data-a="ok">${t("Usar resultado")}</button></div><button class="sec" data-a="cc">${t("Cerrar")}</button></div>`}
 function accBal(){const ids=S.acc.map(a=>a.id),fb=ids[0];return S.acc.map(a=>{let v=a.b||0;S.tx.forEach(x=>{const k=ids.includes(x.ac)?x.ac:fb;if(k===a.id)v+=a.t==="p"?(x.t==="out"?x.a:-x.a):(x.t==="in"?x.a:-x.a)});return{a,v}})}
 function bal(){const A=accBal(),sf=S.ini.fondo+sum("fondo"),si=S.ini.inv+sum("inv"),sl=S.ini.liq+sum("liq"),pd=dbPd();
@@ -281,7 +296,7 @@ const PRICE_USD={anual:19.99,fund:29.99};
 const LICA=["25c28754618b0298","e8da6ced9d15819a","db02f27045344c0a","71de86fb8bca2a8e","9cb09c37f76aeefb","30fed522c573583f","f0903fb7d91cbd65","25cbdbe853194b6d","a2ce22c81013ca1e","3b2007da6d18e0a3","a7c52ae42816066f","661a4edc2501ef35","01c2b4f74415c8a2","e255fa3217f147eb","8810d166d90e4b21","11904b3517bb8e0d","0be338dd5e705992","ea08228d338e2ba2","576d7b31a14ef5af","6b1288d95a3c6aa0","198f1bac54589c25","4f1dd3063477582c","c29c49fe7b9103ba","d8a48c1ecc59066d","54f2a49279123ce4","e7853344eb6eb4c8","2aeb9e01131aa523","1a78f93736072da7","4a4511d2bffedda6","26d68303ed5aa97b","c32373d1a42a00e0","0a4eb161ab6a11e1","b71d5400233a5b41","be50a1612394b8ba","b7f52df37a26128b","8e01115bce7c0dd4","9fc14dc8f2a79bc6","fbb6c01a37e1cbb7","0ef32d60fb0a62df","69d5e604f6712d89","ec22bfd8389aa7a6","7d64fde252e25940","62bcca076ed03907","7d288e8300577220","6c914e6d01f16399","ea289d08cbf00fb6","25ccf894120183c5","fff25c42c065c929","8560aa9f80e0cb8d","9e37619bca247182","a8921b176281eca5","2418ba6ac6a6f4f6","a4afc8ff559a6370","a658a5418046695a","fa2fa808945fd6ae","b8361f45eafc7fdd","bfbd3d4f7d2ad345","fe82ee452c5d8ccd","c3819bfb334e8f84","31483117fc69ee93","ba4cd8e46aed948f","c00f7585b17c9cdb","76fdcb8583c09027","4d60bf61bff9564f","482bfc5a595e2593","ef2a103316b8676d","e79cb65a461e3a67","4f52e1b2c1c3f5f2","4e8c840b9c79592a","fb81baa76e211762","106a77259256387e","689409fb6295bf7f","13413d0f5a42f58d","c42f5c90921e7bca","d094099b279a9139","290d778cc28d40a7","b1575e75c1f04e3e","2e5edba35115495a","f28121b0dec918f7","bea3a157ca1f23c7","916eb30be653113e","bebf1b096ddbcc0d","50630c878bddc920","8230b8c23bbf5349","f34dac81f07af546","cbac750515638581","26c7551ec4b548ed","7cc557e1a977cf64","8c8c15e51ab1bb6e","c16275762765ee43","f7ca7bcc3691b2ff","ff04ffd0eaee1638","1d2291ac45f3ae6e","6a35379222d5c7b2","64cf5a3c61fbeff7","ea37683b609ddcb3","3bc04157dbfac388","109e1928435d0f81","46a8f13914183c72","ac49df38e94939a0","9c6838b73c697b1c","ccd9d2a08bf85474","a9388ed2cdf9e4e8","274dc9850dc8056b","73a9ca49358fa4c5","bf805c6683343c0d","fa4d1782657366ba","0e5f3836235024b3","3287bb89d918c4dc","8c62e2973c6284a1","1069718620d26078","00c5e9ce668f8eff","9351122580707777","6b55d69427c5b4bd","fdbb6ae43715b4c1","1966283132c4e147","8e3d7e344209d85e","69ce88da6a6f506b","dda9169c88fb0ce1","18612a762f3b0da1","cfa3802786043ac8","f2834db960a575e3","78d55bca82beb5e9","c5b03bd1f81ba396","faa99d40a9a8a277","d6f0b19f5b8a9b8e","a62b20e52a4c000b","1dee52cdfc19cb1a","58a62dadad845e38","b7ab63b9376d8e55","67d2342a89c73950","48f02e158c33ec8c","8d7b692adadf7c49","80041a4ed9fddd38","b759bbda5604d23a","dc4056b013ba5f7a","4ad8d96a9a292052","0504274395359594","08c2c7a94b191ca2","94ad291497b5e980","6c376eae3bd9cd1a","b5041cbce6b4660f","64a7cbfcac8662af","db5657827ca1439c","d55f949d4d815137","4bb28ea1c13c3a15","4246a667e314d781","51126686ccd23eb4","164a5fe444650d36","23e44a3c80f6358f","ee24b3a4b0a481df","7f28d2a331cd8fce","f91be599660dbaef","9d5554a17bf10b02","5ba8ca7c88b6b2c0","4ecc9f64f9f47fb7","76dacc3b675acf1d","d7cc57d27457229b","c48c977f68910a0f","63bdef684189a5bd","409411b371b6a9e9","1ecf3aa17caba746","6f46714cb7639e56","bd1b5ee53d72c202","9bcf3bd04d5d589e","80c9e338ebfd28df","11493212e4418971","36d10f12a16cbaf5","279a6669c5303005","02d2f9f90b4d2d22","ca644694ed0d72b7","59766c1330b75a20","bc5e8ee4bda40199","a14d8a6c3b1f0542","7239d221da36721a","9f3b21b332508f9c","8e48cc11dcf50731","e85e1f5335eb53e8","0d6807cecb52b613","0a7415073d310414","f8750da576f4324d","03d1e9a4e74606bc","143b4cf92b94c3bb","b3988da40bab1ca6","4e794e93dc96538e","fd2c85798903093d","92a7f69089ffc159","2a00dc45980fc75b","567bf81ffba35193","d7845c8d6f309448","4be91beb2cf0d60f","81f079283b061431","5474d47b756ad3db","558084468bd6a797","a1778c675d33a807","d1596de944f5a272","fca6e21f247fec42","c18defb60838e412","ffb9d365ac71df4d","4fa309ea97ba29f0","dc2ca84c723acd38","819bd519e115959f","2cf972a3cbad36fb","2d5a63300e2bd2c5","d46770dfb4da5d41","a80af3098097e7e8","800ce0f0b9107331","327ce4f269872712","c0322c94eff27fe1","ba8e91a4ade5f80b","5f001d995cf871fc","1639106bd97f22bb","8bb04e59eab2806b","c973270d756a7fe4","6157ff44522bb347","b62d985d6e1287f3","a57ccd11fe92006c","e0ad88a4fe049066","01e1b5952af4824d","12ee5632230d5604","993e878610c427de","b0c237d175400a54","0d4e0de21a104130","7d689f2bdabf0dd9","42b8a372cb562f31","070de78db7b516bf","13381126b7d35cff","b8ab8cbe38383df2","b706d347507999bb","003826cb8b1fbe0c","8a9dfae138907277","a74762efaba0592a","dbe8cd5384cdef16","da35ec326cf42547","eb43bb89c8e9892d","fbbac5541981f521","abe45d5efee40720","fd444eaa908d1330","9a1c788872d0022b","a00d4ae61c4ba533","65a51e481fe74450","f54c55f20a38ddec","72940ab492c513e3","6eca275e9f6349d4","01457c8f447bf49c","c9ee2da7c0c0e908","796df5cbdc5fe6c0","1901a3827bc64004","3cd8884c77ffd48a","e771cfe629bedc30","13ca98972892d208","6555b5f126744345","32cf80e80ecbefb7","766586d5731bbb16","aeb6b059037e913a","4b0624ca270687c5","84ce2fcff99cf81e","90651c19f9946635","f47065f195d4a34d","82a6cd46a1cdc64e","1009cadca435d1b1","bbf7500bd4bc92bd","d0d54285f3e4b2d0","cf6c75c1d44a0c41","04942f54c103cbfb","22a2c7ebf0d7feb8","43960e782afeb85f","a135731b456b62ed","ed4b684ff7f97822","d4637ded9d35d9c6","4b601c3512333aea","52431063935f8324","9a93f397dbe9fa09","ed7f1d5187229831","2f6d8d47cd5d77cc","c4c75962f0d49317","7bab2d9b3803b197","d8ffeee5aa365b8c","8ea583be3d17ce69","6d469227d1d30d2e","d9a0a88c0ff47a0c","76e11c9786d6fc4e","2f20accfc8cb9882","5b6bd15eb5b53b41","f94054d778b2c360","d4e09a7c46de9b43","f72b226d063f395a","e9cceae88ebfdfed","6786e01c7b926ae4","6cb32fea478ac232","5d1ef1414a40dd6a","3d5caa20786d31bc","fde4f448a23d8dc3","726346eea80f67f3","eae93a2351e09478","e5b5ac7ab6132aff","554dd356bffe223f","8d8851252373f1d6","9502ca7e57f244f8","31b6d422106a8ace"];
 const LICF=["a8f8bd36cb1ca53c","f6f8312c3f4e33b6","4120d66052da42ca","4fd13167da1fd580","72844a7981fd5b96","3322bd090925ac70","548364c350a6fb4c","654a5a1361b2bf23","cec4d62158ab40e4","7e9c65cee2cc4818","1baa4c0f3c7b115a","82fd53f345caa32d","e4d95d5600d98e6a","535723b6236e1b92","7b2e861cb019b8e2","2b0f3f3c7839382f","35ad4ceab610182c","dd3f75d1cde9ceca","3df5cb73deb0eb28","b23851684c6383e3","6bff448038f52b50","dc8973123ab4e1f5","660fe6725e0acae9","c836a7d988479666","bb16220b36709f2c","01e1469f9f8cab2e","19d703ec7ddfff26","995dc7a94d460adb","5a76d9f96afd78ef","596f06eccd2d7d5e","fe3c16b4d9beeda1","77794229075403b1","f6a367027c9a02c8","471cdcfe9fb1b400","dfb88282767c5689","93731cd39e7101d2","3859ec9b6e2ff128","27dd64cae7092890","ca40caf6eb63ce1b","b2c11cddc72a0dc8","4ce77e955bec82d7","5b39c1af254499b6","e9eca6a049798d41","8aa322dafbd06234","e14d4ba01902c40a","f580f2036d1de0db","782df181e29cd4d6","78dc861d2d8d2eed","e90fc95b827211eb","cf7fad972b5ad12f","331cc960a7851086","c560b9da9927d322","52a1216317152ea1","17d0505d21689b83","ac26d1ecd8b88ad3","9aed49eb1ee6cbea","d98c0915b3dd9e19","f40e731e76174ae8","779e80847de5af4c","ec2ca4bd5687f591","190cfc0e6eada709","8f200ca9b67ca98f","a510f52037f31217","995ee77c4db299c5","776ad19d3b30ae99","527fed150b3f85f8","f2330eed50cb5804","f9fb551b25810390","313437cae8dd8d62","cedb90e81864ef6e","b4e654b02eed1c05","ba27303a8e4b2f6e","17e553e15f8b7e70","f9de79ff4627d1bc","0e625886020ec525","0ed32e675f932887","21cdbd58d2ac4f87","07868d2b1df3745e","53c5bbe1404a6ea1","1916055afd9dda43","7825a8246be40aa2","1da5d512e64c8a84","e830e6515cbf64da","67b6fdd606666d69","2a518a49f156aa73","49f167d963c38ecc","f047cd16780b5a55","fda62d4b40cbe069","4d79b4567a3dedc1","1d7a1e05ee65a630","511651d701250d25","69e17beba80f0dd3","f1300db645766e37","a8e13bbe3d25341a","c4ece65f058f3f98","c6bef0fb541d6ba2","44a617d0772722f9","1aae7f570f574e18","90becae1648ea13d","8547586813b332af","9f891bfc9d72af14","6acbae9af057d529","b4e9fcb80147e464","8b4e4c50cb4c9357","697b0bdd01da3105","10c82f4b1a0e044a","02dbf52369708047","18dfa005509b513e","fa9a88ff576c4262","b8c07077ebe69845","9e749ce56596078f","59aee58043d8d8f3","10720fdb353134a4","90c3d12153f2eff7","b16a2302eb18064f","567cb3710c69f927","ce290548667303c1","830d5af7475e8889","ffdf279497b266d7","7dd8e25e889e9f37","d4f1d53aba30f953","158cbf39994c14ba","a8d0b2c4d1f85faa","6fdc09da50fb5a93","6ed838fd8a08fdc3","b5ca20f64597dd67","101ebd65ef808e14","b6111c5a08b4f0a9","eab3605f849f9a0f","6b57b565d5885bcf","6471b164ddf7c004","7707fdbe75c0700e","360425a66a9c6fe4","40a2b9c5ab8de611","6b309e0e6b657116","a198f7aae48edf80","6609f6fd49073505","aa0cb4dd6cba2aa8","85e26d19a7c9dad3","ffdc95c1b1e83964","ab1a4f2ebd45cdc7","2823f0b2ab4b6676","d761f7ad5ab53064","4327c0f7a31e2248","da42dad31299a545","6dc4a605bc2b678a","1c9631fbb5802730","af1cb0476e755ac2","2279968218c7c384","6f2f01aa0150220b","0accfebe2769d687","d06ef34809c00d02","e3895e6d8c59406c","a71f3b70c8294e56","620bbb36e7d1e870","237e4e7d11dfdb99","f2cf78764d8afe26","0c369d434c5c0801","a11e3574e95cbe4a","8aa16bf57e80ee53","0c3a28d7d8c26b88","73f625635bfb79b4","2f34ddb63b40385d","134d28698f1fb2da","4591e97eaaccf208","951478b2643ab522","03a28076dc49f18d","8d0dc69b4b04209a","5e86e29214e111ef","57f7872946d18e4f","d35fdedb49cd46f3","d2457494d4ca3514","4799a2ecc6e45843","c77c31374d9c7eb6","3316658de214e347","e8225e11143fc498","d60d094a94254da4","5e1ad3af3942befd","0546a7e01f4c1472","391ba264b7564b19","0b8d8818022eff8b","fd2398946adf1338","72666683b5011dc4","dbbe84986d8d9560","9bf4075e129fd09f","8fb99b092c8562ac","fc694a3252d78fd5","7cdfc2c2247cc997","e4c02897fdb019ba","436646b9608a7baa","4d77d9bb65c12e90","d6a64447a00570d9","fab13a0e6e656222","02fc6d70e88611ae","2c2b4e41cd96e8d1","b0df4d837a775878","10ff5fe094436174","85222befef943b08","cb24f195e820a81f","1227a9955866ac6f"];
 const LIC=["a8f4030ab415bb91","d1f458b0c983d35e","973b1590e0d64cfb","004a3b75659e0841","065a353237b357c2","24fd73db7d368709","e0accf2c30125cfa","f3043d93a3ccf263","dd1e1173586e01c0","20d8bdcece11c9a7","f5e738c69a06d266","1f1f037d3620abd0","dce359e06ed3a140","933c78eedf825fd5","5f3f7d5596b69ad5","e7d5d75bd023f1a7","a7602a1893a95054","b61258984683491d","40667aa6a9d5c7cf","9fbba6f5fdc34b43","622994f8446f6635","6d5071d3deeb695f","37b65dc5a527b31b","45c385cbf89137f5","698c0e2278221430","a8d5f8280b8be98c","37c4dca03686139d","f1a368f16f02a3ed","c81885b21d9f941a","68ef0f1c29690641","cf959a1fbcebf93c","9e13dc8b8cef8c09","ad29317b8e66540e","317c9a3be1ec6eff","206cece39353734e","781aa4209ed1931c","c665f43caeeb5c99","d887b21f8d635bdf","429f0cf2f18ce543","4bf69d02c6cf2835","2ac10e7fba67bd8b","85368ed081823034","1a543a977a670cb1","b7d4d0ce19354521","cd0a4da4ade183bc","fe5d8006e8e3a2f8","df9a8fd5b9fdbc37","f26c9571583f1957","679ad09f7100b100","4b289dd1c2c5ad9e"];
-const FREEF=["Reparto por porcentajes y progreso","Registro de movimientos y calculadora","Cuentas básicas y balance general","Hasta 2 categorías propias y 3 subcategorías","Copia de seguridad de tus datos","3 idiomas y 11 monedas","Hasta 3 recordatorios de pago","Alerta al acercarte al límite de una categoría","Cobro mensual, quincenal, cada 14 días o semanal","Hasta 3 metas de ahorro con fecha","Gráficos de tendencias por mes","Movimientos que se repiten solos y dictado por voz","Plan para salir de hasta 3 deudas, con intereses y cuotas"];
+const FREEF=["Reparto por porcentajes y progreso","Registro de movimientos y calculadora","Cuentas básicas y balance general","Hasta 2 categorías propias y 3 subcategorías","Copia de seguridad de tus datos","3 idiomas y 11 monedas","Hasta 3 recordatorios de pago","Alerta al acercarte al límite de una categoría","Cobro mensual, quincenal, cada 14 días o semanal","Hasta 3 metas de ahorro con fecha","Gráficos de tendencias por mes","Movimientos que se repiten solos y dictado por voz","Plan para salir de hasta 3 deudas, con intereses y cuotas","Bloqueo con PIN o contraseña y datos cifrados"];
 const PROF=["Todo lo de Gratis","Categorías y subcategorías ilimitadas","Cuentas personalizadas","Convertidor de divisas y segunda moneda","Dinero extra: reparto en un toque","Todas las sugerencias para reforzar y recortar","Recordatorios de pago ilimitados y modo concentración","Metas de ahorro ilimitadas","Deudas ilimitadas en tu plan de pago"];
 async function hx(c){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cc|"+c));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)}
 // Devuelve el tipo de licencia: "a" anual, "f" fundador, "v" antigua de por vida, o "" si no es válida.
@@ -413,10 +428,10 @@ function autoLive(){if(T==="div"&&PRO&&S.rt.au!==0&&document.visibilityState==="
 function tvMount(){const w=$("#tvq");if(!w)return;const A=F.cv,k=A.f+A.o+S.lang+dk();if(w.dataset.k===k)return;w.dataset.k=k;w.innerHTML="";
  const l=$("#tvl");if(l)l.href="https://www.tradingview.com/symbols/"+A.f+A.o+"/";
  if(A.f===A.o){w.closest(".panel").hidden=true;return}w.closest(".panel").hidden=false;
- const c=document.createElement("div");c.className="tradingview-widget-container";c.innerHTML='<div class="tradingview-widget-container__widget"></div>';
- const sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;
- sc.textContent=JSON.stringify({symbol:"FX_IDC:"+A.f+A.o,width:"100%",height:220,locale:{es:"es",en:"en",pt:"br"}[S.lang]||"es",dateRange:"1D",colorTheme:dk()?"dark":"light",isTransparent:true,autosize:false,chartOnly:false,noTimeScale:false});
- sc.onerror=()=>{w.style.minHeight="0";w.innerHTML=`<p class="warn">${t("No se pudo cargar TradingView desde esta página. Usa el enlace para verla.")}</p>`};c.appendChild(sc);w.appendChild(c)}
+ // Va en un iframe de otro sitio y no como script: así TradingView no puede leer los datos de la app.
+ if(!navigator.onLine){w.style.minHeight="0";w.dataset.k="";w.innerHTML=`<p class="warn">${t("No se pudo cargar TradingView desde esta página. Usa el enlace para verla.")}</p>`;return}
+ const c=document.createElement("iframe");c.title="TradingView";c.referrerPolicy="no-referrer";c.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");c.style.cssText="border:0;width:100%;height:220px";
+ c.src="https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale="+({es:"es",en:"en",pt:"br"}[S.lang]||"es")+"#"+encodeURIComponent(JSON.stringify({symbol:"FX_IDC:"+A.f+A.o,width:"100%",height:220,dateRange:"1D",colorTheme:dk()?"dark":"light",isTransparent:true,autosize:false,chartOnly:false,noTimeScale:false}));w.appendChild(c)}
 setInterval(autoLive,6e4);
 document.addEventListener("visibilitychange",autoLive);
 function cvr(){const A=F.cv,e=$("#cvr");if(!e)return;e.textContent=fm(A.o).format(conv(A.a,A.f,A.o));$("#cvx").textContent="1 "+A.f+" = "+conv(1,A.f,A.o).toLocaleString(S.lang,{maximumFractionDigits:4})+" "+A.o}
@@ -455,6 +470,7 @@ function vAju(){
  ${avAju()}
  <details data-s="lm" ${OP.lm?"open":""}><summary>${t("Alerta de límite")}</summary><div><p class="mut">${t("Te avisa en la app cuando una categoría de límite, como Ocio o Gastos fijos, se acerca a su plan del mes.")}</p>
  <label>${t("Avisarme al llegar a")}<select data-k="lm">${[70,80,90].map(n=>`<option value="${n}" ${+S.lm===n?"selected":""}>${n}%</option>`).join("")}<option value="0" ${+S.lm?"":"selected"}>${t("No avisarme")}</option></select></label></div></details>
+ ${sgAju()}
  <details data-s="d" ${OP.d?"open":""}><summary>${t("Tus datos")}</summary><div>${bkAju()}
  <button class="sec" data-a="xtpl">${t("Descargar plantilla de Excel")}</button><button class="sec" data-a="xexp">${t("Exportar mi presupuesto (Excel)")}</button><button class="sec" data-a="ximp">${t("Importar desde Excel")}</button>
  ${XM?`<p class="okt" role="status">${esc(XM)}</p>`:""}${XF&&!XF.bk&&xShareOk()?`<button class="sec" data-a="xsh">${f("Compartir {0}",esc(XF.name))}</button>`:""}${XU?`<button class="sec" data-a="xun">${t("Deshacer importación")}</button>`:""}
@@ -487,10 +503,11 @@ function avNext(p,hoy){hoy=hoy||d0();const dia=Math.max(1,Math.min(31,Math.round
 const avList=()=>S.pay.map(p=>{const x=avNext(p);return x?{p,...x}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
 const avWhen=n=>n<-1?f("Venció hace {0} días",-n):n===-1?t("Venció ayer"):n===0?t("Vence hoy"):n===1?t("Vence mañana"):f("Vence en {0} días",n);
 // Dos avisos por vencimiento: "s" al entrar en los días de anticipación y "h" el día del pago.
+// Con el bloqueo activo los avisos no llevan nombre ni monto: esta lista queda sin cifrar para sw.js y sale en la pantalla del teléfono.
 function avEvents(){const out=[];for(const p of S.pay){const x=avNext(p);if(!x)continue;
  const ini=new Date(x.dt);ini.setDate(ini.getDate()-rvN());const lim=new Date(x.dt);lim.setDate(lim.getDate()+7);
- const b=p.id+"|"+x.cy,bo=f("Vence el {0}",dfm(x.dt))+(p.a>0?" · "+m$(p.a):""),c={imp:p.imp?1:0,hora:avH(p),hasta:ymd(lim),bo};
- out.push({k:b+"|s",at:ymd(ini),ti:f("Pago próximo: {0}",p.n),...c},{k:b+"|h",at:ymd(x.dt),ti:f("Hoy vence: {0}",p.n),tl:f("Pago vencido: {0}",p.n),...c})}return out}
+ const b=p.id+"|"+x.cy,bo=DK?t("Abre la app para ver el detalle."):f("Vence el {0}",dfm(x.dt))+(p.a>0?" · "+m$(p.a):""),c={imp:p.imp?1:0,hora:avH(p),hasta:ymd(lim),bo};
+ out.push({k:b+"|s",at:ymd(ini),ti:DK?t("Tienes un pago próximo"):f("Pago próximo: {0}",p.n),...c},{k:b+"|h",at:ymd(x.dt),ti:DK?t("Hoy vence un pago"):f("Hoy vence: {0}",p.n),tl:DK?t("Tienes un pago vencido"):f("Pago vencido: {0}",p.n),...c})}return out}
 // Por cada pago, el aviso más reciente que ya toca (la misma regla que usa sw.js).
 // Un aviso toca desde su día a su hora; los de días anteriores ya tocaron a cualquier hora.
 function avPick(ev,hoy,ahora){ahora=ahora||"23:59";const by={};ev.forEach(e=>{if((e.at<hoy||(e.at===hoy&&(e.hora||"00:00")<=ahora))&&e.hasta>=hoy){const id=e.k.split("|")[0];if(!by[id]||e.k.endsWith("|h"))by[id]=e}});return Object.values(by)}
@@ -501,13 +518,13 @@ async function avShow(ti,bo,tag){try{if(!("Notification" in window)||Notificatio
 const AVC="cc-avisos",AVJ="avisos.json";
 async function avLoad(){try{if(!window.caches)return;const r=await(await caches.open(AVC)).match(AVJ);if(!r)return;const s=await r.json();Object.assign(S.nt,s.sent||{});
  if(fcOn()||S.fc>0)(s.held||[]).forEach(k=>{if(!S.fcH.includes(k)&&!S.nt[k])S.fcH.push(k)})}catch(e){}}
-async function avStore(){try{if(!window.caches)return;const c=await caches.open(AVC);if(!S.pay.length){await c.delete(AVJ);return}
- await c.put(AVJ,new Response(JSON.stringify({ev:avEvents(),fc:S.fc,sent:S.nt,held:S.fcH}),{headers:{"Content-Type":"application/json"}}))}catch(e){}}
+async function avStore(){try{if(!window.caches||LOCKED)return;const x=S.pay.length?JSON.stringify({ev:avEvents(),fc:S.fc,sent:S.nt,held:S.fcH}):"",c=await caches.open(AVC);if(!x){await c.delete(AVJ);return}
+ await c.put(AVJ,new Response(x,{headers:{"Content-Type":"application/json"}}))}catch(e){}}
 async function avPeriodic(){try{if(!("serviceWorker" in navigator)||Notification.permission!=="granted")return;const r=await navigator.serviceWorker.getRegistration();if(!r||!r.periodicSync)return;
  if(!S.pay.length){await r.periodicSync.unregister("cc-avisos");return}
  const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await r.periodicSync.register("cc-avisos",{minInterval:12*36e5})}catch(e){}}
-async function avEval(){if(AVB)return;AVB=1;try{const hoy=ymd(d0());let ch=0,rr=0;
- await avLoad();
+async function avEval(){if(AVB||LOCKED)return;AVB=1;try{const hoy=ymd(d0());let ch=0,rr=0;
+ await avLoad();if(LOCKED)return;
  if(S.fc>0&&S.fc<=Date.now()){await fcEnd();ch=rr=1}
  const on=fcOn();
  for(const e of avPick(avEvents(),hoy,hm(new Date()))){if(S.nt[e.k])continue;
@@ -654,7 +671,7 @@ addEventListener("focusout",e=>{if(e.target.tagName==="SELECT")setTimeout(rFlush
 addEventListener("mousedown",()=>{PD=1},true);
 addEventListener("mouseup",()=>{PD=0;setTimeout(rFlush,50)},true);
 addEventListener("click",rFlush);
-function R(){RP=0;document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",his:"historial",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,his:vHis,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
+function R(){RP=0;if(LS||LOCKED){if(!$("#lkb"))lkR();return}$("#tabs").style.display="";document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",his:"historial",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,his:vHis,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
  $("#tabs").innerHTML=[["res","◔","Resumen"],["his","☰","Historial"],["met","◎","Progreso"],["reg","＋","Registrar"],["div","⇄","Divisas"],["aju","⚙","Ajustes"]].map(([k,i,n])=>`<button data-a="tab" data-v="${k}" class="${k===T?"on ":""}${k==="reg"?"fab":""}"><span>${i}</span>${t(n)}</button>`).join("");
  if(T==="div"){cvr();tvMount();autoLive()}
  if(T==="plan"&&!PRO&&BTC.addr&&BTC.wa){btcPrice();btcQR()}}
@@ -920,56 +937,64 @@ function lmRes(){if(M!==ymd(d0()).slice(0,7))return"";const L=lmList().filter(x=
 // Es una hoja de cálculo: los movimientos se leen en Excel o Google Sheets y, aparte, va todo S para restaurar.
 // Se descarga en .xlsx. Para enviarla, Chrome no deja compartir .xlsx (sí .csv); Safari y iPhone sí dejan.
 const XSH=/iPhone|iPad|iPod/.test(navigator.userAgent)||/^Apple/.test(navigator.vendor||"");
-let BM=0,BR=null,BU=null;
+// BE: copia con contraseña ya leída, a la espera de que la persona la escriba.
+let BM=0,BR=null,BU=null,BE=null;
 const BK_MIN=5;
 // Todo S en base64, partido en celdas "cc1:parte/total:datos" (Excel admite 32.767 caracteres por celda).
-function bkPack(){const b=new TextEncoder().encode(JSON.stringify({...S,bkAt:Date.now(),bkZ:0}));let q="";for(let i=0;i<b.length;i+=8192)q+=String.fromCharCode(...b.subarray(i,i+8192));
- const c=btoa(q).match(/[^]{1,30000}/g);return c.map((x,i)=>["cc1:"+(i+1)+"/"+c.length+":"+x])}
-function bkUnpack(sheets){const P=[];let n=0;for(const sh of sheets)for(const r of sh.r)for(const v of r||[]){const m=typeof v==="string"&&v.trim().match(/^cc1:(\d+)\/(\d+):([A-Za-z0-9+\/=]+)$/);if(m){P[m[1]-1]=m[3];n=+m[2]}}
- if(!n||P.length!==n||Array.from(P).some(x=>!x))return"";return new TextDecoder().decode(Uint8Array.from(atob(P.join("")),c=>c.charCodeAt(0)))}
+const bkJson=()=>JSON.stringify({...S,bkAt:Date.now(),bkZ:0});
+function bkCell(tag,u){const c=b64(u).match(/[^]{1,30000}/g);return c.map((x,i)=>[tag+":"+(i+1)+"/"+c.length+":"+x])}
+const bkPack=()=>bkCell("cc1",te8(bkJson()));
+function bkCells(sheets,tag){const P=[];let n=0;for(const sh of sheets)for(const r of sh.r)for(const v of r||[]){const m=typeof v==="string"&&v.trim().match(/^(cc1|cce1):(\d+)\/(\d+):([A-Za-z0-9+\/=]+)$/);if(m&&m[1]===tag){P[m[2]-1]=m[4];n=+m[3]}}
+ if(!n||P.length!==n||Array.from(P).some(x=>!x))return null;return ub64(P.join(""))}
+// Devuelve el texto de la copia; si tiene contraseña, la deja en BE.
+function bkUnpack(sheets){const u=bkCells(sheets,"cc1");if(u)return new TextDecoder().decode(u);const e=bkCells(sheets,"cce1");if(e&&e.length>44)BE=e;return""}
 const bkNote=()=>[[t("Datos para restaurar la app. No borres ni cambies estas filas.")],[t("Para recuperar todo: Ajustes › Tus datos › Restaurar desde un archivo.")]];
 // El separador y los decimales siguen el idioma del teléfono, para que Excel abra el .csv en columnas.
-function bkCsv(){const cm=(1.5).toLocaleString(navigator.language).includes(","),sp=cm?";":",",
+function bkCsv(rows){const cm=(1.5).toLocaleString(navigator.language).includes(","),sp=cm?";":",",
  q=c=>{let v=c&&typeof c==="object"?c.v:c;if(v===null||v===undefined)return"";if(typeof v==="number"){v=String(+v.toFixed(2));return cm?v.replace(".",","):v}v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return/["\r\n,;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- return"\uFEFF"+[...xSheets()[0].r,[],...bkNote(),...bkPack()].map(r=>Array.from(r,q).join(sp)).join("\r\n")}
-function bkFile(csv){const n="mis-cuentas-claras-copia-"+td();if(csv)return new File([bkCsv()],n+".csv",{type:"text/csv"});
- const b=xlsx([...xSheets(),{n:t("Respaldo"),w:[80],r:[...bkNote(),...bkPack()]}]);return new File([b],n+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+ return"\uFEFF"+(rows||[...xSheets()[0].r,[],...bkNote(),...bkPack()]).map(r=>Array.from(r,q).join(sp)).join("\r\n")}
+function bkFile(csv,rows){const n="mis-cuentas-claras-copia-"+td();if(csv)return new File([bkCsv(rows)],n+".csv",{type:"text/csv"});
+ const b=xlsx(rows?[{n:t("Respaldo"),w:[80],r:rows}]:[...xSheets(),{n:t("Respaldo"),w:[80],r:[...bkNote(),...bkPack()]}]);return new File([b],n+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 const bkCan=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.csv",{type:"text/csv"})]}))}catch(e){return false}};
-function bkSave(sh){const fl=bkFile(sh&&bkCan()&&!XSH),ok=m=>{S.bkAt=Date.now();S.bkZ=0;BM=[1,m];save();R()};
- if(sh&&bkCan()){navigator.share({files:[fl],title:fl.name}).then(()=>{gc("/evento/copia-enviar",1);ok(t("Copia enviada. Revisa que quedó donde la guardaste."))}).catch(e=>{if(e&&e.name==="AbortError")return;bkSave(0)});return}
+async function bkSave(sh){const p=$("#bkp"),pw=p?p.value:"";let rows=null;
+ if(pw){const er=pw.trim().length<PWN?"La contraseña debe tener al menos 8 caracteres.":pw!==$("#bkp2").value?"No coinciden. Escríbelo otra vez.":"";$("#bkpm").textContent=er?t(er):"";if(er){OP.bkp=true;$("#bkpd").open=true;p.focus();return}rows=await bkEnc(pw)}
+ bkSend(sh,rows)}
+function bkSend(sh,rows){lkHold();const fl=bkFile(sh&&bkCan()&&!XSH,rows),ok=m=>{if(LOCKED)return;S.bkAt=Date.now();S.bkZ=0;BM=[1,m];save();R()};
+ if(sh&&bkCan()){navigator.share({files:[fl],title:fl.name}).then(()=>{gc("/evento/copia-enviar",1);ok(t("Copia enviada. Revisa que quedó donde la guardaste."))}).catch(e=>{if(e&&e.name==="AbortError"||LOCKED)return;bkSend(0,rows)});return}
  const xm=XM,xf=XF;xSave(fl,fl.name);const m=XM;XM=xm;XF=xf;gc("/evento/copia-descargar",1);ok(m)}
 // Solo se aceptan copias con la forma de esta app. Fuera de los textos que escribe la persona
 // (que siempre se muestran escapados) no puede haber caracteres de HTML.
 function bkOk(r){const o=x=>x&&typeof x==="object"&&!Array.isArray(x),A=Array.isArray;if(!o(r)||r.v!==1)return false;
  if(!["tx","cats","acc","ic"].every(k=>A(r[k])&&r[k].every(o))||!r.cats.length||!r.acc.length||!r.ic.length)return false;
  if(!["pay","tk","go","rec","recX","db","fcH","fcX"].every(k=>r[k]===undefined||A(r[k]))||!(r.rec||[]).every(x=>o(x)&&RCF[x.f]&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&/^\d{4}-\d\d-\d\d$/.test(x.nx)&&Number.isFinite(x.a))||!(r.db||[]).every(x=>o(x)&&["b","i","c","ts"].every(k=>Number.isFinite(x[k]))&&DBU[x.iu]&&/^\d{4}-\d\d-\d\d$/.test(x.d))||!["p","ini"].every(k=>o(r[k]))||!["ex","nt","lmX"].every(k=>r[k]===undefined||o(r[k])))return false;
- if(!r.cats.every(c=>A(c.sub))||!r.tx.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(x.a))||!CURS.includes(r.cur)||!LANGS[r.lang]||(r.rt&&!o(r.rt.r)))return false;
+ if(!r.cats.every(c=>A(c.sub))||!r.tx.every(x=>/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(x.a))||!CURS.includes(r.cur)||!LANGS[r.lang]||r.cur2&&!CURS.includes(r.cur2)||(r.rt&&!o(r.rt.r)))return false;
  const bad=x=>typeof x==="string"&&/[<>"&]/.test(x);
  const w=x=>typeof x!=="object"||x===null?!bad(x):Object.entries(x).every(([k,v])=>!bad(k)&&(k==="sn"||k==="sub"||(["n","s","dt"].includes(k)&&typeof v==="string")||w(v)));return w(r)}
-function bkRead(x){BU=null;BR=null;let r=null;try{r=JSON.parse(String(x).replace(/^\uFEFF/,"").trim())}catch(e){}
+function bkRead(x){BU=null;BR=null;BE=null;let r=null;try{r=JSON.parse(String(x).replace(/^\uFEFF/,"").trim())}catch(e){}
  if(bkOk(r)){BR=r;BM=0}else BM=[0,t("Esto no es una copia de Mis Cuentas Claras, o está incompleta.")]}
 // Si la copia no trae licencia, se conserva la de este dispositivo.
 function bkApply(r){const l=S.lic?{lic:S.lic,licT:S.licT,licAt:S.licAt}:{};S=Object.assign(fresh(),r);if(!S.lic)Object.assign(S,l);rcRun();
  CU=null;XU=null;LMN="";if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;
  if(!TODO_GRATIS){PRO=0;if(S.lic)chk(S.lic).then(ty=>{PRO=licOk(ty)?1:0;R()})}setTimeout(avEval,0)}
-function bkPick(){const i=document.createElement("input");i.type="file";i.accept=".xlsx,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values,text/plain,application/json";i.style.display="none";document.body.appendChild(i);
+function bkPick(){lkHold();BE=null;const i=document.createElement("input");i.type="file";i.accept=".xlsx,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values,text/plain,application/json";i.style.display="none";document.body.appendChild(i);
  i.addEventListener("change",async()=>{const fl=i.files[0];i.remove();if(!fl)return;let x="",hoja=0;
   try{const buf=await fl.arrayBuffer();if(new Uint8Array(buf)[0]===0x50){hoja=1;x=bkUnpack(await readXlsx(buf))}else{x=new TextDecoder().decode(buf);if(!/^\s*\{/.test(x)){hoja=1;x=bkUnpack(readCsv(x))}}}catch(e){x=""}
-  bkRead(x);if(hoja&&!x)BM=[0,t("Este archivo no trae los datos para restaurar. Si es un Excel con movimientos, usa «Importar desde Excel».")];OP.d=1;T="aju";R();const m=$("[data-a=bky]")||$("#app .warn");if(m)m.scrollIntoView({block:"center"})});i.click()}
+  if(LOCKED){BE=null;return}if(BE&&!x){BR=BU=null;BM=0}else bkRead(x);if(hoja&&!x&&!BE)BM=[0,t("Este archivo no trae los datos para restaurar. Si es un Excel con movimientos, usa «Importar desde Excel».")];OP.d=1;T="aju";R();const m=$("[data-a=bky]")||$("#bep")||$("#app .warn");if(m)m.scrollIntoView({block:"center"})});i.click()}
 const bkDate=ms=>new Date(ms).toLocaleDateString(S.lang,{day:"numeric",month:"long",year:"numeric"});
 const bkMsg=()=>BM?`<p class="${BM[0]?"okt":"warn"}" role="status">${esc(BM[1])}</p>`:"";
 function bkRes(){if(!+S.bkE||S.tx.length<BK_MIN||Date.now()<(+S.bkZ||0)||Date.now()-(+S.bkAt||0)<S.bkE*864e5)return bkMsg();
  return `<div class="row avr" style="--c:#1f7a8c"><b>💾 ${t("Guarda una copia de tus datos")}</b><small>${S.bkAt?f("Tu última copia es del {0}.",bkDate(S.bkAt)):t("Aún no tienes ninguna copia.")} ${t("Si pierdes el teléfono o borras los datos del navegador, la copia es la única forma de recuperarlos.")}</small><div class="avb"><button class="sec" data-a="bks" data-v="s">${t("Guardar copia")}</button><button class="sec" data-a="bkz">${t("Más tarde")}</button></div></div>`}
 function bkAju(){const c=bkCan();return `<p class="mut">${t("Todo se guarda solo en este dispositivo. Guarda una copia fuera de él, por ejemplo en Drive o en tu correo. La copia es una hoja de cálculo que abres con Excel o Google Sheets. Quien tenga el archivo puede ver tus datos.")}</p>
  <p><small>${S.bkAt?f("Tu última copia es del {0}.",bkDate(S.bkAt)):t("Aún no tienes ninguna copia.")}</small></p>
+ <details id="bkpd" data-s="bkp" ${OP.bkp?"open":""}><summary><small>🔒 ${t("Poner contraseña a la copia (opcional)")}</small></summary><div><p class="mut" style="margin:0"><small>${t("La copia sale cifrada: nadie puede leerla sin la contraseña, tampoco tú en Excel. Si la olvidas, esa copia no se puede recuperar.")}</small></p>
+ <label>${t("Contraseña de la copia")}<input id="bkp" type="password" maxlength="128" autocomplete="new-password"></label><label>${t("Escríbelo otra vez")}<input id="bkp2" type="password" maxlength="128" autocomplete="new-password"></label><p class="warn" role="alert" id="bkpm"></p></div></details>
  ${c?`<button class="pri" style="margin-top:4px" data-a="bks" data-v="s">${t("Enviar copia a Drive, correo…")}</button>`:""}<button class="${c?"sec":"pri"}" data-a="bks" data-v="d">${t("Descargar copia (Excel)")}</button><button class="sec" data-a="bkf">${t("Restaurar desde un archivo")}</button>
+ ${BE?`<div class="row avr" style="--c:#d98e04"><b>🔒 ${t("Esta copia tiene contraseña")}</b><label>${t("Contraseña de la copia")}<input id="bep" type="password" maxlength="128" autocomplete="off"></label><button class="pri" data-l="bed">${t("Abrir copia")}</button></div>`:""}
  ${BR?`<div class="row avr" style="--c:#d98e04"><b>${t("¿Restaurar esta copia?")}</b><small>${BR.bkAt?f("Copia del {0}.",bkDate(BR.bkAt))+" ":""}${f("Movimientos en la copia: {0}. En este dispositivo: {1}.",BR.tx.length,S.tx.length)} ${t("Reemplaza todo lo que tienes ahora.")}</small><div class="avb"><button class="sec" data-a="bky">${t("Restaurar")}</button><button class="sec" data-a="bkn">${t("Cancelar")}</button></div></div>`:""}
  ${bkMsg()}${BU?`<button class="sec" data-a="bku">${t("Deshacer la restauración")}</button>`:""}
  <label>${t("Recordarme guardar una copia")}<select data-k="bkE">${[[7,"Cada semana"],[30,"Cada mes"],[0,"Nunca"]].map(([n,l])=>`<option value="${n}" ${+S.bkE===n?"selected":""}>${t(l)}</option>`).join("")}</select></label>
  <details><summary>${t("Copiar como texto")}</summary><div><textarea id="bk" placeholder="${t("Aquí aparece tu copia de seguridad")}"></textarea>
  <button class="sec" data-a="exp">${t("Generar copia de seguridad")}</button><button class="sec" data-a="imp">${t("Restaurar desde el texto")}</button></div></details>`}
-// Pide al navegador no borrar estos datos por falta de espacio. Firefox muestra una pregunta, así que ahí no se pide.
-if(S.done&&navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});
 
 // ===== Excel (.xlsx) sin librerías: crear, leer e importar =====
 let XM="",XU=null,XF=null;
@@ -1049,10 +1074,10 @@ function xImport(sheets){let hm=null,rows=null,hi=0;
  XU=oldTx;S.tx=tx;const last=tx.map(x=>x.d).sort().pop();if(last)M=last.slice(0,7);
  return f("Listo: se importaron {0} movimientos.",cnt)+(skip?" "+f("{0} filas sin fecha o monto se saltaron.",skip):"")}
 // Guardar o compartir el archivo (Android: va a Descargas; si no se puede, se ofrece Compartir)
-function xSave(blob,name){XF={blob,name};try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}catch(e){}
+function xSave(blob,name){lkHold();XF={blob,name};try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}catch(e){}
  XM=f("Se descargó {0}. Búscalo en Descargas.",name)}
 const xShareOk=()=>{try{return!!(XSH&&XF&&navigator.canShare&&navigator.canShare({files:[new File([XF.blob],XF.name,{type:XF.blob.type})]}))}catch(e){return false}};
-function xShare(){if(!XF)return;const fl=new File([XF.blob],XF.name,{type:XF.blob.type});navigator.share({files:[fl],title:XF.name}).catch(()=>{})}
+function xShare(){if(!XF)return;lkHold();const fl=new File([XF.blob],XF.name,{type:XF.blob.type});navigator.share({files:[fl],title:XF.name}).catch(()=>{})}
 const xH=()=>[t("Fecha"),t("Tipo"),t("Categoría"),t("Subcategoría"),t("Detalle"),t("Cuenta"),t("Monto")+" ("+S.cur+")",t("Nota")].map(v=>({v,s:1}));
 const XW=[12,10,22,20,16,20,16,30];
 const xLists=()=>{const r=[[{v:t("Valores que puedes usar"),s:3}],[],[{v:t("Tipo"),s:1}],[t("Gasto")],[t("Ingreso")],[],[{v:t("Categoría")+" ("+t("Gasto")+")",s:1},{v:t("Subcategoría"),s:1}]];
@@ -1070,11 +1095,167 @@ function xSheets(){const p=eff(),mt=S.tx.filter(inM),sp=id=>mt.filter(x=>x.t==="
   [{v:t("Total"),s:1},{v:+Object.values(p).reduce((a,b)=>a+b,0).toFixed(2),s:2},S.inc,mt.filter(x=>x.t==="out").reduce((a,x)=>a+x.a,0),S.inc-mt.filter(x=>x.t==="out").reduce((a,x)=>a+x.a,0)]];
  const all=[...S.tx].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
  return[{n:t("Movimientos"),w:XW,r:[xH(),...all.map(xRow)]},{n:t("Presupuesto"),w:[28,10,18,20,16],r:pr},xLists()]}
-function xPick(){const i=document.createElement("input");i.type="file";i.accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values";i.style.display="none";document.body.appendChild(i);
+function xPick(){lkHold();const i=document.createElement("input");i.type="file";i.accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values";i.style.display="none";document.body.appendChild(i);
  i.addEventListener("change",async()=>{const fl=i.files&&i.files[0];i.remove();if(!fl)return;
-  try{const buf=await fl.arrayBuffer(),isCsv=/\.csv$/i.test(fl.name)||(new Uint8Array(buf)[0]!==0x50);XM=xImport(isCsv?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf))}
+  try{const buf=await fl.arrayBuffer(),isCsv=/\.csv$/i.test(fl.name)||(new Uint8Array(buf)[0]!==0x50),hj=isCsv?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);if(LOCKED)return;XM=xImport(hj)}
   catch(e){XM=t("No se pudo leer el archivo. Guárdalo como Excel (.xlsx) o CSV e inténtalo de nuevo.")}
   OP.d=1;save();R()});i.click()}
+// ===== Seguridad: bloqueo con PIN o contraseña y datos cifrados =====
+// Con el bloqueo activo, S ya no se guarda en KEY sino cifrado en la bóveda VK (AES-GCM de 256 bits).
+// Bóveda: {id, m "pin"|"pw", to minutos para bloquear, lang, th, p, r, b, iv, ct}. ct = S cifrado con una llave al azar.
+// Esa llave se guarda envuelta tres veces: p con el PIN o la contraseña, r con el código de recuperación y b (opcional) con la huella.
+// Ni el PIN, ni el código, ni la llave se guardan. Sin uno de ellos nadie puede abrir los datos, tampoco nosotros.
+const KIT=6e5,FK="mp_fail",PINN=6,PWN=8;
+const te8=x=>new TextEncoder().encode(x),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function b64(u){u=new Uint8Array(u);let q="";for(let i=0;i<u.length;i+=8192)q+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(q)}
+const ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const lkCan=()=>!!(window.crypto&&crypto.subtle);
+async function kdf(x,s,it){const k=await crypto.subtle.importKey("raw",te8(x.normalize("NFKC")),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:s,iterations:it},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const aes=(k,iv,d)=>crypto.subtle.encrypt({name:"AES-GCM",iv},k,d),unaes=(k,iv,d)=>crypto.subtle.decrypt({name:"AES-GCM",iv},k,d);
+const dkey=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+async function wrap(x,raw){const s=rnd(16),iv=rnd(12);return{s:b64(s),it:KIT,iv:b64(iv),k:b64(await aes(await kdf(x,s,KIT),iv,raw))}}
+const unwrap=async(x,w)=>new Uint8Array(await unaes(await kdf(x,ub64(w.s),w.it),ub64(w.iv),ub64(w.k)));
+// Cambia solo la cabecera de la bóveda. Leer y escribir va seguido, así otra pestaña no puede meterse en medio.
+function vHead(o){const v=vRead();if(!v||v.bad||v.id!==VID&&VID)return 0;try{localStorage.setItem(VK,JSON.stringify({...v,...o}));return 1}catch(e){return 0}}
+// Guardar cifrado: en fila y con lo último. Se copia S al llamar, así bloquear enseguida no pierde nada.
+let VP=Promise.resolve(),VN=0;
+function vSave(){const n=++VN,k=DK,id=VID,x=te8(JSON.stringify(S)),l={lang:S.lang,th:S.th};
+ return VP=VP.then(async()=>{if(n!==VN)return;const iv=rnd(12),ct=b64(await aes(k,iv,x)),v=vRead();if(v&&v.id===id)localStorage.setItem(VK,JSON.stringify({...v,...l,iv:b64(iv),ct}))}).catch(()=>{})}
+// Tras 5 intentos fallidos hay que esperar, cada vez más.
+const lkF=()=>{try{const r=JSON.parse(localStorage.getItem(FK));return r&&r.n>0?r:{n:0,u:0}}catch(e){return{n:0,u:0}}};
+const lkWait=()=>{const r=lkF();return Math.max(0,Math.ceil(Math.min((r.u||0)-Date.now(),9e5)/1e3))};
+function lkBad(){const n=lkF().n+1,u=n>=5?Date.now()+[3e4,6e4,3e5,9e5][Math.min(n-5,3)]:0;try{localStorage.setItem(FK,JSON.stringify({n,u}))}catch(e){}}
+const lkGood=()=>{try{localStorage.removeItem(FK)}catch(e){}};
+// Código de recuperación: 20 letras y números al azar (98 bits), sin los que se confunden (0 O 1 I L U).
+const RCA="23456789ABCDEFGHJKMNPQRSTVWXYZ";
+function rcNew(){let q="";while(q.length<20){const b=rnd(1)[0];if(b<240)q+=RCA[b%30]}return q.match(/.{4}/g).join("-")}
+const rcCl=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,"");
+const pinWeak=x=>/^(\d)\1+$/.test(x)||"01234567890".includes(x)||"09876543210".includes(x);
+
+// ----- Huella o rostro (WebAuthn con PRF): el teléfono entrega un secreto que abre la llave -----
+// Si el teléfono no sabe entregar ese secreto no se ofrece: solo preguntar por la huella, sin cifrar con ella, no protegería.
+let BIOA=0;
+if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(x=>{BIOA=x?1:0}).catch(()=>{});
+const bioK=async x=>crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:new Uint8Array(32),info:te8("cc-huella")},await crypto.subtle.importKey("raw",x,"HKDF",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+const bioR=c=>{const x=c&&c.getClientExtensionResults().prf;return x&&x.results&&x.results.first};
+async function bioGet(id,s){lkHold();return bioR(await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:"public-key",id}],userVerification:"required",timeout:6e4,extensions:{prf:{eval:{first:s}}}}}))}
+async function bioAdd(raw){const s=rnd(32);lkHold();
+ const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Mis Cuentas Claras",id:location.hostname},user:{id:rnd(16),name:"Mis Cuentas Claras",displayName:"Mis Cuentas Claras"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"required",userVerification:"required"},timeout:6e4,extensions:{prf:{eval:{first:s}}}}});
+ const p=c.getClientExtensionResults().prf;if(!p||!p.enabled&&!p.results)return 0;const x=bioR(c)||await bioGet(c.rawId,s);if(!x)return 0;
+ const iv=rnd(12);return vHead({b:{id:b64(c.rawId),s:b64(s),iv:b64(iv),k:b64(await aes(await bioK(x),iv,raw))}})}
+
+// ----- Abrir, cerrar y quitar el bloqueo -----
+// LS: pantalla de seguridad abierta. st: in entrar, rec código, wipe borrar, new crear, code mostrar código, chk confirmar.
+let LS=LOCKED?{st:"in"}:null,LBZ=0,VTO=1,LHD=0,LHO=0,LAC=Date.now(),SGM="";
+async function lkOpen(raw){await VP;const v=vRead(),k=await dkey(raw),r=JSON.parse(new TextDecoder().decode(await unaes(k,ub64(v.iv),ub64(v.ct))));
+ S=Object.assign(fresh(),r);DK=k;VID=v.id;VTO=+v.to||0;LOCKED=0;LS=null;LAC=Date.now();lkGood();
+ // Solo queda aquí una copia sin cifrar si se cerró la app justo al activar el bloqueo.
+ try{localStorage.removeItem(KEY)}catch(e){}
+ if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;boot();setTimeout(avEval,0)}
+// Al bloquear se borra de la memoria todo lo que tenga datos de la persona.
+function lkClear(){const l=S.lang,h=S.th;voStop();S=fresh();S.lang=l;S.th=h;PRO=TODO_GRATIS;LM=0;OP={};CL={o:0,t:"",e:""};T="res";M=td().slice(0,7);F={t:"out",c:"fijos",s:"",d:"",a:"",n:""};
+ CU=XU=XF=BR=BU=BE=null;BM=0;XM=LMN=GOX=DBX=SGM="";NOTE=RS=0;Object.assign(VZ,{t:"",m:"",ok:0,d:"",pt:"",un:null});Object.assign(H,{q:"",t:"",m:"",c:"",n:HN});Object.assign(TN,{c:"t",m:"",u:0})}
+function lkLock(){if(!DK||LOCKED)return;LOCKED=1;DK=null;lkClear();LS={st:"in"};lkR();scrollTo(0,0)}
+async function lkOn(q){const k=await dkey(q.raw),id=b64(rnd(9)),iv=rnd(12),x=JSON.stringify(S),ct=b64(await aes(k,iv,te8(x)));
+ localStorage.setItem(VK,JSON.stringify({id,m:q.m,to:1,lang:S.lang,th:S.th,p:q.p,r:q.r,b:null,iv:b64(iv),ct}));
+ // Antes de borrar la copia sin cifrar se comprueba que la cifrada abre bien.
+ const v=vRead();let ok=0;try{ok=new TextDecoder().decode(await unaes(k,ub64(v.iv),ub64(v.ct)))===x}catch(e){}
+ if(!ok){localStorage.removeItem(VK);throw 0}
+ DK=k;VID=id;VTO=1;LAC=Date.now();localStorage.removeItem(KEY);lkGood();save();avStore()}
+async function lkOff(){await VP;const x=JSON.stringify(S);localStorage.setItem(KEY,x);if(localStorage.getItem(KEY)!==x)throw 0;localStorage.removeItem(VK);DK=null;VID="";avStore()}
+function lkWipe(){try{localStorage.removeItem(VK);localStorage.removeItem(KEY);localStorage.removeItem(FK)}catch(e){}if(window.caches)caches.delete(AVC).catch(()=>{});VN++;DK=null;VID="";LOCKED=0;LS=null;lkClear();S.th="";delete document.documentElement.dataset.theme}
+
+// ----- Pantallas -----
+const lkIn=(id,m,l,ac)=>`<label style="text-align:left">${l}<input id="${id}" type="password" ${m==="pin"?`inputmode="numeric" maxlength="${PINN}" autocomplete="off" style="text-align:center;letter-spacing:.5em;font-size:1.5rem"`:`maxlength="128" autocomplete="${ac||"current-password"}"`}></label>`;
+function lkV(){const L=LS,v=vRead()||{},m=L.m||v.m||"pin",w=lkWait(),er=L.er?`<p class="warn" role="alert">${L.er}</p>`:"",pin=m==="pin",
+  hd=(h,p)=>`<div class="logo"><img src="icon-512.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><h1 style="font-size:1.6rem">${h}</h1>${p?`<p>${p}</p>`:""}`,
+  go=(n,x)=>`<button class="pri" data-l="${x||"ok"}" id="lkgo">${t(n)}</button>`,bk=n=>`<button class="sec" data-l="back">${t(n||"Cancelar")}</button>`,wm=w?`<p class="warn" role="alert" id="lkw">${f("Demasiados intentos. Espera {0} segundos.",w)}</p>`:"";
+ if(v.bad&&LOCKED&&L.st!=="wipe")return hd(t("No se pueden leer tus datos"),t("Los datos guardados en este teléfono están dañados. Bórralos y restaura tu última copia."))+go("Borrar y empezar de nuevo","wipe");
+ if(L.st==="in"||L.st==="chk")return hd(L.st==="in"?"Mis Cuentas Claras":t(pin?"Confirma tu PIN":"Confirma tu contraseña"),L.st==="in"?t("Tus datos están bloqueados y cifrados."):"")+lkIn("lki",m,t(pin?"PIN":"Contraseña"))+(wm||er)+go(L.st==="in"?"Entrar":"Continuar")+
+  (L.st==="in"?`${v.b?`<button class="sec" data-l="bio">👆 ${t("Usar huella o rostro")}</button>`:""}<button class="sec" data-l="rec" style="border:0">${t(pin?"Olvidé mi PIN":"Olvidé mi contraseña")}</button>`:bk());
+ if(L.st==="rec")return hd(t("Código de recuperación"),t("Es el código de 20 letras y números que guardaste al activar el bloqueo."))+`<label style="text-align:left">${t("Código")}<input id="lki" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label>`+er+go("Continuar")+bk("Volver")+`<button class="sec" data-l="wipe" style="border:0;color:var(--bad)">${t("No tengo el código")}</button>`;
+ if(L.st==="wipe")return hd(t("Borrar y empezar de nuevo"),t("Sin el PIN, la contraseña o el código no se pueden abrir tus datos; nosotros tampoco podemos. Puedes borrarlos de este teléfono y después restaurar una copia, si guardaste una."))+`<button class="pri" data-l="wipe2" style="background:var(--bad)">${t(L.w?"¿Seguro? Toca otra vez para borrar todo":"Borrar todo de este teléfono")}</button>`+bk("Volver");
+ if(L.st==="new")return hd(t(pin?"Crea tu PIN":"Crea tu contraseña"),t(pin?"Son 6 números. No uses tu fecha de nacimiento ni el PIN del teléfono.":"Usa 8 caracteres o más. Una frase corta que recuerdes funciona bien."))+lkIn("lki",m,t(pin?"PIN nuevo":"Contraseña nueva"),"new-password")+lkIn("lkj",m,t("Escríbelo otra vez"),"new-password")+er+go("Continuar")+
+  `<button class="sec" data-l="sw" style="border:0">${t(pin?"Prefiero una contraseña (más segura)":"Prefiero un PIN de 6 números")}</button>`+(LOCKED?"":bk());
+ return hd(t("Guarda tu código de recuperación"),t("Si olvidas tu PIN o contraseña, este código es la única forma de entrar. Anótalo en papel o guárdalo fuera de este teléfono. No se vuelve a mostrar."))+`<p style="user-select:all;-webkit-user-select:all;font:700 1.25rem/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px" id="lkc">${L.code}</p><button class="sec" data-l="cp">${t(L.cp?"¡Copiado!":"Copiar código")}</button><label class="chk" style="text-align:left"><input type="checkbox" id="lkk">${t("Ya lo guardé en un lugar seguro")}</label>`+er+go(L.on?"Activar bloqueo":"Listo")+bk()}
+function lkR(){document.documentElement.lang=S.lang;$("#tabs").style.display="none";$("#tabs").innerHTML="";$("#app").innerHTML=`<div id="lkb" class="hi">${lkV()}</div>`;const i=$("#lki");if(i&&!lkWait())i.focus()}
+const lkSay=x=>{LS.er=t(x);lkR()};
+// Sigue con lo que la persona pidió después de confirmar su PIN o contraseña.
+async function lkNext(raw){if(LOCKED)return;const d=LS.d;
+ if(d==="chg"||d==="sw"){LS={st:"new",m:LS.m2||LS.m||vRead().m,raw};lkR()}
+ else if(d==="code"){const c=rcNew(),r=await wrap(rcCl(c),raw);LS={st:"code",code:c,r,raw};lkR()}
+ else if(d==="off"){await lkOff();LS=null;SGM=t("Bloqueo desactivado. Tus datos vuelven a guardarse sin cifrar.");R()}
+ else if(d==="bio"){let ok=0;try{ok=await bioAdd(raw)}catch(e){ok=e&&e.name==="NotAllowedError"?-1:0}LS=null;SGM=t(ok===1?"Listo: ya puedes entrar con tu huella o rostro.":ok===-1?"No se activó la huella. Inténtalo otra vez.":"Este teléfono o navegador no permite proteger los datos con huella. Sigue usando tu PIN o contraseña.");R()}}
+async function lkOk(){const L=LS,v=vRead()||{},x=$("#lki")?$("#lki").value:"";L.er="";
+ if(L.st==="in"||L.st==="chk"){if(lkWait()){lkR();return}if(!x)return;let raw;try{raw=await unwrap(x,v.p)}catch(e){lkBad();if(LS===L)lkSay(v.m==="pin"?"PIN incorrecto.":"Contraseña incorrecta.");return}
+  if(LS!==L)return;if(L.st==="in"){try{await lkOpen(raw)}catch(e){lkSay("No se pudieron leer tus datos. Cierra la app y vuelve a abrirla.")}}else{lkGood();await lkNext(raw)}return}
+ if(L.st==="rec"){let raw;try{raw=await unwrap(rcCl(x),v.r)}catch(e){lkSay("Ese código no es correcto. Revísalo letra por letra.");return}LS={st:"new",m:v.m,raw};lkR();return}
+ if(L.st==="new"){const pin=L.m==="pin";if(pin&&!/^\d{6}$/.test(x)){lkSay("El PIN debe tener 6 números.");return}if(pin&&pinWeak(x)){lkSay("Ese PIN es muy fácil de adivinar. Elige otro.");return}
+  if(!pin&&x.trim().length<PWN){lkSay("La contraseña debe tener al menos 8 caracteres.");return}if(x!==$("#lkj").value){lkSay("No coinciden. Escríbelo otra vez.");return}
+  if(L.raw){const p=await wrap(x,L.raw);if(!vHead({m:L.m,p})){lkSay("No se pudo guardar. Libera espacio e inténtalo otra vez.");return}lkGood();if(LOCKED)await lkOpen(L.raw);else LS=null;SGM=t("Listo: tu bloqueo quedó actualizado.");R();return}
+  const raw=rnd(32),c=rcNew(),[p,r]=await Promise.all([wrap(x,raw),wrap(rcCl(c),raw)]);if(LS!==L)return;LS={st:"code",on:1,m:L.m,raw,p,r,code:c};lkR();return}
+ if(L.st==="code"){if(!$("#lkk").checked){lkSay("Marca la casilla cuando hayas guardado el código.");return}
+  try{if(L.on){await lkOn(L);gc("/evento/bloqueo-"+L.m,1)}else if(!vHead({r:L.r}))throw 0}catch(e){lkSay("No se pudo guardar. Libera espacio e inténtalo otra vez.");return}
+  LS=null;SGM=t(L.on?"Bloqueo activado. Tus datos están cifrados en este teléfono.":"Listo: el código anterior ya no sirve.");T="aju"}}
+async function lkBio(){const b=vRead().b;if(!b)return;let raw;try{raw=new Uint8Array(await unaes(await bioK(await bioGet(ub64(b.id),ub64(b.s))),ub64(b.iv),ub64(b.k)))}catch(e){if(LOCKED&&LS)lkSay("No se pudo usar la huella. Entra con tu PIN o contraseña.");return}if(LOCKED)await lkOpen(raw)}
+async function lkDo(a){if(LBZ)return;
+ if(a==="ok"||a==="bio"){LBZ=1;const g=$("#lkgo");if(g){g.disabled=true;g.textContent=t("Un momento…")}try{await(a==="ok"?lkOk():lkBio())}finally{LBZ=0;const g=$("#lkgo");if(g&&g.disabled&&LS)lkR()}
+  // Al terminar un cambio de seguridad se vuelve a esa parte de Ajustes, donde está el resultado.
+  if(!LS&&T==="aju"){OP.sg=true;R();const d=$("details[data-s=sg]");if(d)d.scrollIntoView({block:"center"})}return}
+ if(a==="rec"||a==="wipe"){LS={st:a};lkR()}
+ else if(a==="wipe2"){if(!LS.w){LS.w=1;lkR();return}lkWipe();boot()}
+ else if(a==="back"){if(LOCKED)LS={st:LS.st==="wipe"?"rec":"in"};else LS=null;if(LS)lkR();else R()}
+ else if(a==="sw"){LS={...LS,m:LS.m==="pin"?"pw":"pin",er:""};lkR()}
+ else if(a==="cp"){if(navigator.clipboard)navigator.clipboard.writeText(LS.code).then(()=>{LS.cp=1;$("[data-l=cp]").textContent=t("¡Copiado!")}).catch(()=>{})}
+ else if(a==="now")lkLock();
+ else if(a==="later"){S.lkX=1;save();R()}
+ else if(a==="nobio"){vHead({b:null});SGM=t("Listo: la huella ya no abre la app.");R()}
+ else if(a==="pin"||a==="pw"){SGM="";LS=DK?{st:"chk",d:"sw",m2:a}:{st:"new",m:a};lkR();scrollTo(0,0)}
+ else if(a==="bed"){LBZ=1;await bkDec();LBZ=0}
+ else if(["chg","code","off","addbio"].includes(a)){SGM="";LS={st:"chk",d:a==="addbio"?"bio":a};lkR();scrollTo(0,0)}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b)lkDo(b.dataset.l)});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const i=e.target;if(i.id==="bep"){lkDo("bed");return}if(!i.closest||!i.closest("#lkb")||i.tagName!=="INPUT")return;e.preventDefault();const j=$("#lkj");if(i.id==="lki"&&j&&!j.value)j.focus();else lkDo("ok")});
+document.addEventListener("input",e=>{const i=e.target;if((i.id==="lki"||i.id==="lkj")&&i.inputMode==="numeric"){const x=i.value.replace(/\D/g,"").slice(0,PINN);if(x!==i.value)i.value=x;if(x.length===PINN){if(LS.st==="in"||LS.st==="chk")lkDo("ok");else if(i.id==="lki")$("#lkj").focus()}}});
+document.addEventListener("change",e=>{if(e.target.id==="lkto"){VTO=+e.target.value||0;vHead({to:VTO})}});
+
+// ----- Bloqueo automático -----
+// Elegir un archivo, compartir o usar la huella saca de la app un momento: en ese caso se esperan 5 minutos.
+function lkHold(){LHO=Date.now()+3e5}
+const lkLim=()=>LHO>Date.now()?3e5:VTO*6e4;
+document.addEventListener("visibilitychange",()=>{const h=document.documentElement.classList;
+ if(document.visibilityState==="hidden"){LHD=Date.now();if(DK){h.add("cov");if(lkLim()===0)lkLock()}}
+ else{if(DK&&LHD&&Date.now()-LHD>=lkLim())lkLock();LHD=LHO=0;LAC=Date.now();h.remove("cov")}});
+["pointerdown","keydown","scroll"].forEach(k=>addEventListener(k,()=>{LAC=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{const n=Date.now();if(DK&&(LHD?n-LHD>=lkLim():n-LAC>=Math.max(VTO*6e4,3e5)))lkLock()},15e3);
+// Cuenta atrás tras varios intentos fallidos.
+setInterval(()=>{const p=$("#lkw");if(!p)return;const w=lkWait();if(w)p.textContent=f("Demasiados intentos. Espera {0} segundos.",w);else p.remove()},1e3);
+// Si en otra pestaña se activa, cambia o quita el bloqueo, esta se vuelve a cargar.
+addEventListener("storage",e=>{if((e.key===VK||e.key===null)&&!vSame())location.reload()});
+
+// ----- Ajustes y sugerencia -----
+function sgAju(){const v=DK?vRead():null,m=SGM?`<p class="okt" role="status">${SGM}</p>`:"";let h;
+ if(!lkCan())h=`<p class="mut">${t("Este navegador no permite cifrar datos. Actualízalo para usar el bloqueo.")}</p>`;
+ else if(!v)h=`<p class="mut">${t("Pide un PIN o una contraseña al abrir la app y cifra tus datos en este teléfono. Así, quien tome tu teléfono no puede ver tus cuentas.")}</p><button class="pri" style="margin-top:4px" data-l="pin">${t("Proteger con PIN")}</button><button class="sec" data-l="pw">${t("Proteger con contraseña")}</button>`;
+ else h=`<p class="okt">🔒 ${t(v.m==="pin"?"Protegido con PIN. Tus datos están cifrados.":"Protegido con contraseña. Tus datos están cifrados.")}</p><button class="pri" style="margin-top:4px" data-l="now">${t("Bloquear ahora")}</button>
+ <label>${t("Bloquear al salir de la app")}<select id="lkto">${[[0,"De inmediato"],[1,"Después de 1 minuto"],[5,"Después de 5 minutos"],[15,"Después de 15 minutos"]].map(([n,l])=>`<option value="${n}" ${n===VTO?"selected":""}>${t(l)}</option>`).join("")}</select></label>
+ ${v.b?`<button class="sec" data-l="nobio">${t("Quitar huella o rostro")}</button>`:BIOA?`<button class="sec" data-l="addbio">👆 ${t("Entrar con huella o rostro")}</button><p class="mut"><small>${t("También abre con el bloqueo de tu teléfono. Si otra persona lo sabe, no la actives.")}</small></p>`:""}
+ <button class="sec" data-l="chg">${t(v.m==="pin"?"Cambiar PIN":"Cambiar contraseña")}</button><button class="sec" data-l="${v.m==="pin"?"pw":"pin"}">${t(v.m==="pin"?"Usar contraseña en vez de PIN":"Usar PIN en vez de contraseña")}</button><button class="sec" data-l="code">${t("Crear otro código de recuperación")}</button><button class="sec" data-l="off" style="color:var(--bad)">${t("Quitar el bloqueo")}</button>
+ <p class="mut"><small>${t("Con el bloqueo activo, los avisos de pago no muestran el nombre ni el monto.")}</small></p>`;
+ return `<details data-s="sg" ${OP.sg?"open":""}><summary>🔒 ${t("Seguridad")}</summary><div>${m}${h}</div></details>`}
+function sgRes(){if(DK||S.lkX||S.tx.length<3||!lkCan())return"";
+ return `<div class="row avr" style="--c:var(--brand)"><b>🔒 ${t("Protege tus cuentas")}</b><small>${t("Pon un PIN o una contraseña para que nadie más vea tus datos en este teléfono.")}</small><div class="avb"><button class="sec" data-l="pin">${t("Poner PIN")}</button><button class="sec" data-l="later">${t("Ahora no")}</button></div></div>`}
+
+// ----- Copia de seguridad con contraseña -----
+// Mismo archivo de hoja de cálculo, pero sin movimientos a la vista: celdas "cce1:" con sal (16) + iv (12) + S cifrado.
+async function bkEnc(pw){const s=rnd(16),iv=rnd(12),ct=new Uint8Array(await aes(await kdf(pw,s,KIT),iv,te8(bkJson()))),u=new Uint8Array(28+ct.length);u.set(s);u.set(iv,16);u.set(ct,28);
+ return[["Mis Cuentas Claras · "+t("copia con contraseña")],[t("Para recuperar todo: Ajustes › Tus datos › Restaurar desde un archivo.")],[t("Datos para restaurar la app. No borres ni cambies estas filas.")],...bkCell("cce1",u)]}
+async function bkDec(){const p=$("#bep"),x=p?p.value:"";if(!BE||!x)return;const b=$("[data-l=bed]");if(b)b.disabled=true;let j="";
+ try{j=new TextDecoder().decode(await unaes(await kdf(x,BE.subarray(0,16),KIT),BE.subarray(16,28),BE.subarray(28)))}catch(e){}
+ if(j){BE=null;bkRead(j)}else BM=[0,t("Esa contraseña no abre esta copia.")];R();const m=$("[data-a=bky]")||$("#bep");if(m)m.scrollIntoView({block:"center"})}
+Object.assign(D.en,{"Bloqueo con PIN o contraseña y datos cifrados":"PIN or password lock and encrypted data","Tienes un pago próximo":"You have an upcoming payment","Hoy vence un pago":"A payment is due today","Tienes un pago vencido":"You have an overdue payment","Abre la app para ver el detalle.":"Open the app to see the details.","Demasiados intentos. Espera {0} segundos.":"Too many attempts. Wait {0} seconds.","Cancelar":"Cancel","Volver":"Back","Continuar":"Continue","Listo":"Done","Entrar":"Unlock","Un momento…":"One moment…","No se pueden leer tus datos":"Your data can’t be read","Los datos guardados en este teléfono están dañados. Bórralos y restaura tu última copia.":"The data stored on this phone is damaged. Erase it and restore your latest copy.","Borrar y empezar de nuevo":"Erase and start over","Confirma tu PIN":"Confirm your PIN","Confirma tu contraseña":"Confirm your password","Tus datos están bloqueados y cifrados.":"Your data is locked and encrypted.","PIN":"PIN","Contraseña":"Password","Usar huella o rostro":"Use fingerprint or face","Olvidé mi PIN":"I forgot my PIN","Olvidé mi contraseña":"I forgot my password","Código de recuperación":"Recovery code","Es el código de 20 letras y números que guardaste al activar el bloqueo.":"It’s the 20-character code you saved when you turned on the lock.","Código":"Code","No tengo el código":"I don’t have the code","Sin el PIN, la contraseña o el código no se pueden abrir tus datos; nosotros tampoco podemos. Puedes borrarlos de este teléfono y después restaurar una copia, si guardaste una.":"Without the PIN, password or code your data can’t be opened, not even by us. You can erase it from this phone and then restore a copy, if you saved one.","Borrar todo de este teléfono":"Erase everything on this phone","Crea tu PIN":"Create your PIN","Crea tu contraseña":"Create your password","Son 6 números. No uses tu fecha de nacimiento ni el PIN del teléfono.":"Use 6 digits. Don’t use your birthday or your phone’s PIN.","Usa 8 caracteres o más. Una frase corta que recuerdes funciona bien.":"Use 8 characters or more. A short phrase you’ll remember works well.","PIN nuevo":"New PIN","Contraseña nueva":"New password","Escríbelo otra vez":"Type it again","Prefiero una contraseña (más segura)":"I’d rather use a password (more secure)","Prefiero un PIN de 6 números":"I’d rather use a 6-digit PIN","Guarda tu código de recuperación":"Save your recovery code","Si olvidas tu PIN o contraseña, este código es la única forma de entrar. Anótalo en papel o guárdalo fuera de este teléfono. No se vuelve a mostrar.":"If you forget your PIN or password, this code is the only way in. Write it on paper or keep it off this phone. It won’t be shown again.","Copiar código":"Copy code","¡Copiado!":"Copied!","Ya lo guardé en un lugar seguro":"I saved it in a safe place","Activar bloqueo":"Turn on lock","Bloqueo desactivado. Tus datos vuelven a guardarse sin cifrar.":"Lock turned off. Your data is stored unencrypted again.","Listo: ya puedes entrar con tu huella o rostro.":"Done: you can now unlock with your fingerprint or face.","No se activó la huella. Inténtalo otra vez.":"Fingerprint wasn’t turned on. Try again.","Este teléfono o navegador no permite proteger los datos con huella. Sigue usando tu PIN o contraseña.":"This phone or browser can’t protect the data with a fingerprint. Keep using your PIN or password.","PIN incorrecto.":"Wrong PIN.","Contraseña incorrecta.":"Wrong password.","No se pudieron leer tus datos. Cierra la app y vuelve a abrirla.":"Your data couldn’t be read. Close the app and open it again.","Ese código no es correcto. Revísalo letra por letra.":"That code isn’t right. Check it letter by letter.","El PIN debe tener 6 números.":"The PIN must have 6 digits.","Ese PIN es muy fácil de adivinar. Elige otro.":"That PIN is too easy to guess. Pick another one.","La contraseña debe tener al menos 8 caracteres.":"The password must have at least 8 characters.","No coinciden. Escríbelo otra vez.":"They don’t match. Type it again.","No se pudo guardar. Libera espacio e inténtalo otra vez.":"Couldn’t save. Free up space and try again.","Listo: tu bloqueo quedó actualizado.":"Done: your lock was updated.","Marca la casilla cuando hayas guardado el código.":"Tick the box once you’ve saved the code.","Bloqueo activado. Tus datos están cifrados en este teléfono.":"Lock turned on. Your data is encrypted on this phone.","Listo: el código anterior ya no sirve.":"Done: the previous code no longer works.","No se pudo usar la huella. Entra con tu PIN o contraseña.":"Couldn’t use your fingerprint. Unlock with your PIN or password.","Listo: la huella ya no abre la app.":"Done: your fingerprint no longer opens the app.","Este navegador no permite cifrar datos. Actualízalo para usar el bloqueo.":"This browser can’t encrypt data. Update it to use the lock.","Pide un PIN o una contraseña al abrir la app y cifra tus datos en este teléfono. Así, quien tome tu teléfono no puede ver tus cuentas.":"Asks for a PIN or password when the app opens and encrypts your data on this phone, so whoever picks up your phone can’t see your accounts.","Proteger con PIN":"Protect with PIN","Proteger con contraseña":"Protect with password","Protegido con PIN. Tus datos están cifrados.":"Protected with a PIN. Your data is encrypted.","Protegido con contraseña. Tus datos están cifrados.":"Protected with a password. Your data is encrypted.","Bloquear ahora":"Lock now","Bloquear al salir de la app":"Lock when you leave the app","De inmediato":"Immediately","Después de 1 minuto":"After 1 minute","Después de 5 minutos":"After 5 minutes","Después de 15 minutos":"After 15 minutes","Quitar huella o rostro":"Remove fingerprint or face","Entrar con huella o rostro":"Unlock with fingerprint or face","También abre con el bloqueo de tu teléfono. Si otra persona lo sabe, no la actives.":"Your phone’s own screen lock will also open it. If someone else knows it, don’t turn this on.","Cambiar PIN":"Change PIN","Cambiar contraseña":"Change password","Usar contraseña en vez de PIN":"Use a password instead of a PIN","Usar PIN en vez de contraseña":"Use a PIN instead of a password","Crear otro código de recuperación":"Create a new recovery code","Quitar el bloqueo":"Turn off the lock","Con el bloqueo activo, los avisos de pago no muestran el nombre ni el monto.":"With the lock on, payment alerts don’t show the name or amount.","Seguridad":"Security","Protege tus cuentas":"Protect your accounts","Pon un PIN o una contraseña para que nadie más vea tus datos en este teléfono.":"Set a PIN or password so no one else sees your data on this phone.","Poner PIN":"Set PIN","Ahora no":"Not now","copia con contraseña":"password-protected copy","Esa contraseña no abre esta copia.":"That password doesn’t open this copy.","Poner contraseña a la copia (opcional)":"Add a password to the copy (optional)","La copia sale cifrada: nadie puede leerla sin la contraseña, tampoco tú en Excel. Si la olvidas, esa copia no se puede recuperar.":"The copy is encrypted: no one can read it without the password, not even you in Excel. If you forget it, that copy can’t be recovered.","Contraseña de la copia":"Copy password","Esta copia tiene contraseña":"This copy has a password","Abrir copia":"Open copy"});
+Object.assign(D.pt,{"Bloqueo con PIN o contraseña y datos cifrados":"Bloqueio com PIN ou senha e dados criptografados","Tienes un pago próximo":"Você tem um pagamento próximo","Hoy vence un pago":"Um pagamento vence hoje","Tienes un pago vencido":"Você tem um pagamento vencido","Abre la app para ver el detalle.":"Abra o app para ver os detalhes.","Demasiados intentos. Espera {0} segundos.":"Muitas tentativas. Espere {0} segundos.","Cancelar":"Cancelar","Volver":"Voltar","Continuar":"Continuar","Listo":"Pronto","Entrar":"Entrar","Un momento…":"Um momento…","No se pueden leer tus datos":"Não é possível ler seus dados","Los datos guardados en este teléfono están dañados. Bórralos y restaura tu última copia.":"Os dados guardados neste telefone estão danificados. Apague-os e restaure sua última cópia.","Borrar y empezar de nuevo":"Apagar e começar de novo","Confirma tu PIN":"Confirme seu PIN","Confirma tu contraseña":"Confirme sua senha","Tus datos están bloqueados y cifrados.":"Seus dados estão bloqueados e criptografados.","PIN":"PIN","Contraseña":"Senha","Usar huella o rostro":"Usar digital ou rosto","Olvidé mi PIN":"Esqueci meu PIN","Olvidé mi contraseña":"Esqueci minha senha","Código de recuperación":"Código de recuperação","Es el código de 20 letras y números que guardaste al activar el bloqueo.":"É o código de 20 letras e números que você guardou ao ativar o bloqueio.","Código":"Código","No tengo el código":"Não tenho o código","Sin el PIN, la contraseña o el código no se pueden abrir tus datos; nosotros tampoco podemos. Puedes borrarlos de este teléfono y después restaurar una copia, si guardaste una.":"Sem o PIN, a senha ou o código não é possível abrir seus dados; nós também não conseguimos. Você pode apagá-los deste telefone e depois restaurar uma cópia, se guardou uma.","Borrar todo de este teléfono":"Apagar tudo deste telefone","Crea tu PIN":"Crie seu PIN","Crea tu contraseña":"Crie sua senha","Son 6 números. No uses tu fecha de nacimiento ni el PIN del teléfono.":"São 6 números. Não use sua data de nascimento nem o PIN do telefone.","Usa 8 caracteres o más. Una frase corta que recuerdes funciona bien.":"Use 8 caracteres ou mais. Uma frase curta que você lembre funciona bem.","PIN nuevo":"Novo PIN","Contraseña nueva":"Nova senha","Escríbelo otra vez":"Digite de novo","Prefiero una contraseña (más segura)":"Prefiro uma senha (mais segura)","Prefiero un PIN de 6 números":"Prefiro um PIN de 6 números","Guarda tu código de recuperación":"Guarde seu código de recuperação","Si olvidas tu PIN o contraseña, este código es la única forma de entrar. Anótalo en papel o guárdalo fuera de este teléfono. No se vuelve a mostrar.":"Se você esquecer seu PIN ou senha, este código é a única forma de entrar. Anote em papel ou guarde fora deste telefone. Ele não será mostrado de novo.","Copiar código":"Copiar código","¡Copiado!":"Copiado!","Ya lo guardé en un lugar seguro":"Já guardei em um lugar seguro","Activar bloqueo":"Ativar bloqueio","Bloqueo desactivado. Tus datos vuelven a guardarse sin cifrar.":"Bloqueio desativado. Seus dados voltam a ser guardados sem criptografia.","Listo: ya puedes entrar con tu huella o rostro.":"Pronto: agora você pode entrar com sua digital ou rosto.","No se activó la huella. Inténtalo otra vez.":"A digital não foi ativada. Tente de novo.","Este teléfono o navegador no permite proteger los datos con huella. Sigue usando tu PIN o contraseña.":"Este telefone ou navegador não permite proteger os dados com digital. Continue usando seu PIN ou senha.","PIN incorrecto.":"PIN incorreto.","Contraseña incorrecta.":"Senha incorreta.","No se pudieron leer tus datos. Cierra la app y vuelve a abrirla.":"Não foi possível ler seus dados. Feche o app e abra de novo.","Ese código no es correcto. Revísalo letra por letra.":"Esse código não está certo. Confira letra por letra.","El PIN debe tener 6 números.":"O PIN deve ter 6 números.","Ese PIN es muy fácil de adivinar. Elige otro.":"Esse PIN é muito fácil de adivinhar. Escolha outro.","La contraseña debe tener al menos 8 caracteres.":"A senha deve ter pelo menos 8 caracteres.","No coinciden. Escríbelo otra vez.":"Não coincidem. Digite de novo.","No se pudo guardar. Libera espacio e inténtalo otra vez.":"Não foi possível salvar. Libere espaço e tente de novo.","Listo: tu bloqueo quedó actualizado.":"Pronto: seu bloqueio foi atualizado.","Marca la casilla cuando hayas guardado el código.":"Marque a caixa quando tiver guardado o código.","Bloqueo activado. Tus datos están cifrados en este teléfono.":"Bloqueio ativado. Seus dados estão criptografados neste telefone.","Listo: el código anterior ya no sirve.":"Pronto: o código anterior não funciona mais.","No se pudo usar la huella. Entra con tu PIN o contraseña.":"Não foi possível usar a digital. Entre com seu PIN ou senha.","Listo: la huella ya no abre la app.":"Pronto: a digital não abre mais o app.","Este navegador no permite cifrar datos. Actualízalo para usar el bloqueo.":"Este navegador não permite criptografar dados. Atualize-o para usar o bloqueio.","Pide un PIN o una contraseña al abrir la app y cifra tus datos en este teléfono. Así, quien tome tu teléfono no puede ver tus cuentas.":"Pede um PIN ou uma senha ao abrir o app e criptografa seus dados neste telefone. Assim, quem pegar seu telefone não pode ver suas contas.","Proteger con PIN":"Proteger com PIN","Proteger con contraseña":"Proteger com senha","Protegido con PIN. Tus datos están cifrados.":"Protegido com PIN. Seus dados estão criptografados.","Protegido con contraseña. Tus datos están cifrados.":"Protegido com senha. Seus dados estão criptografados.","Bloquear ahora":"Bloquear agora","Bloquear al salir de la app":"Bloquear ao sair do app","De inmediato":"Imediatamente","Después de 1 minuto":"Depois de 1 minuto","Después de 5 minutos":"Depois de 5 minutos","Después de 15 minutos":"Depois de 15 minutos","Quitar huella o rostro":"Remover digital ou rosto","Entrar con huella o rostro":"Entrar com digital ou rosto","También abre con el bloqueo de tu teléfono. Si otra persona lo sabe, no la actives.":"Também abre com o bloqueio do seu telefone. Se outra pessoa souber, não ative.","Cambiar PIN":"Trocar PIN","Cambiar contraseña":"Trocar senha","Usar contraseña en vez de PIN":"Usar senha em vez de PIN","Usar PIN en vez de contraseña":"Usar PIN em vez de senha","Crear otro código de recuperación":"Criar outro código de recuperação","Quitar el bloqueo":"Desativar o bloqueio","Con el bloqueo activo, los avisos de pago no muestran el nombre ni el monto.":"Com o bloqueio ativo, os avisos de pagamento não mostram o nome nem o valor.","Seguridad":"Segurança","Protege tus cuentas":"Proteja suas contas","Pon un PIN o una contraseña para que nadie más vea tus datos en este teléfono.":"Coloque um PIN ou uma senha para que ninguém mais veja seus dados neste telefone.","Poner PIN":"Colocar PIN","Ahora no":"Agora não","copia con contraseña":"cópia com senha","Esa contraseña no abre esta copia.":"Essa senha não abre esta cópia.","Poner contraseña a la copia (opcional)":"Colocar senha na cópia (opcional)","La copia sale cifrada: nadie puede leerla sin la contraseña, tampoco tú en Excel. Si la olvidas, esa copia no se puede recuperar.":"A cópia sai criptografada: ninguém pode lê-la sem a senha, nem você no Excel. Se esquecer, essa cópia não pode ser recuperada.","Contraseña de la copia":"Senha da cópia","Esta copia tiene contraseña":"Esta cópia tem senha","Abrir copia":"Abrir cópia"});
+
 // ===== Instalar la app (Chrome, Samsung, Firefox, iPhone) =====
 const IQ=new URLSearchParams(location.search).has("instalar");let BIP=null,INS=IQ?1:0;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;R()});
@@ -1151,7 +1332,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="imp"){bkRead($("#bk").value);R();return}
  else if(a==="bks"){bkSave(v==="s");return}
  else if(a==="bkf"){bkPick();return}
- else if(a==="bky"){if(!BR)return;const o=S;bkApply(BR);BU=o;BR=null;BM=[1,t("Listo: tu copia quedó restaurada.")];gc("/evento/copia-restaurar",1)}
+ else if(a==="bky"){if(!BR)return;const o=S;
+  // Si algo de la copia hace fallar una pantalla, se vuelve a lo que había en vez de dejar la app sin abrir.
+  try{bkApply(BR);[vRes,vReg,vMet,vDiv,vAju,vHis].forEach(v=>v())}catch(e){bkApply(o);BR=null;BM=[0,t("Esto no es una copia de Mis Cuentas Claras, o está incompleta.")];save();R();return}
+  BU=o;BR=null;BM=[1,t("Listo: tu copia quedó restaurada.")];gc("/evento/copia-restaurar",1)}
  else if(a==="bkn"){BR=null;BM=0}
  else if(a==="bku"){if(BU){bkApply(BU);BU=null;BM=[1,t("Volviste a los datos que tenías antes.")]}}
  else if(a==="bkz"){S.bkZ=Date.now()+7*864e5}
@@ -1186,7 +1370,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="xsh"){xShare();return}
  else if(a==="xun"){if(XU){S.tx=XU;XU=null;XM=t("Se restauraron tus movimientos anteriores.")}}
  else if(a==="th"){S.th=S.th===""?"light":S.th==="light"?"dark":"";if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme}
- else if(a==="rst"){if(!RS){RS=1;R();return}S=fresh();RS=0;BR=BU=null;BM=0;LMN="";T="res";delete document.documentElement.dataset.theme}
+ else if(a==="rst"){if(!RS){RS=1;R();return}lkWipe()}
  save();R()});
 
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.s)OP[d.dataset.s]=d.open},true);
@@ -1206,8 +1390,11 @@ document.addEventListener("change",e=>{const el=e.target;
  if(k==="pre"){if(PRE[v])S.p={...PRE[v].p};S.pre=v}
  else{const a=k.split(".");let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;if(a[0]==="p")S.pre="x";if(a[0]==="ic")o.d=0}
  save();RL(el);if(k.startsWith("pay.")||k==="rv")setTimeout(avEval,0)});
-rcRun();R();
-if(!TODO_GRATIS&&S.lic)chk(S.lic).then(ty=>{if(ty&&!S.licT){S.licT=ty;S.licAt=S.licAt||Date.now();save()}PRO=licOk(ty)?1:0;if(ty&&!PRO)LM=4;R()});
+// Pide al navegador no borrar estos datos por falta de espacio. Firefox muestra una pregunta, así que ahí no se pide.
+function boot(){rcRun();R();
+ if(S.done&&navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});
+ if(!TODO_GRATIS&&S.lic)chk(S.lic).then(ty=>{if(LOCKED)return;if(ty&&!S.licT){S.licT=ty;S.licAt=S.licAt||Date.now();save()}PRO=licOk(ty)?1:0;if(ty&&!PRO)LM=4;R()})}
+if(LOCKED)R();else boot();
 var gcInit=1;gc(VQ?"/video/"+VQ:(matchMedia("(display-mode: standalone)").matches?"/app-instalada":"/"),0);
 if(IQ)gc("/evento/link-instalar",1);
 // Quita ?v= e ?instalar de la dirección para que el ícono de la pantalla de inicio guarde el link limpio.
@@ -1216,7 +1403,7 @@ if(VQ||IQ)try{history.replaceState(null,"",location.pathname+location.hash)}catc
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
  const hadCtl=!!navigator.serviceWorker.controller;let reg=null,upd=0,lastChk=0;
  const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
- const reload=()=>{if(busy()){upd=1;return}upd=0;location.reload()};
+ const reload=()=>{if(busy()||LS&&LS.st==="code"){upd=1;return}upd=0;VP.then(()=>location.reload())};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)reload()});
  const check=()=>{if(reg&&navigator.onLine&&Date.now()-lastChk>15e3){lastChk=Date.now();reg.update().catch(()=>{})}};
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(upd)reload();else check()}});
