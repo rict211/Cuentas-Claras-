@@ -140,7 +140,7 @@ prueba("ajustes por voz: entiende varias órdenes y no confunde los gastos", asy
   const casos = [ // [frase, órdenes en Registrar; null si es un movimiento]
     ["cambia el idioma a inglés, la moneda a dólares y ocio 10 por ciento", "lang:en cur:USD set:ocio:10"], ["gastos fijos treinta y cinco por ciento", "set:fijos:35"], ["pon ocio en 10% y diezmo diez por ciento", "set:ocio:10 set:diezmo:10"],
     ["crea la categoría Mascotas con 5 por ciento", "new:Mascotas:5"], ["presupuesto de ocio 500 mil", "set:ocio:500000"], ["mi ingreso mensual es de 3 millones", "inc:3000000"], ["me pagan el 15 y el 30", "pay:15,30"], ["día de pago 5", "pay:5"],
-    ["agrega la cuenta Nequi con saldo 50 mil", "acc:Nequi:50000"], ["agrega subcategoría gimnasio en ocio", "sub:ocio:Gimnasio"], ["pon el tema oscuro", "th:dark"], ["avísame al 90 por ciento", "lm:90"], ["saldo de la cuenta bancaria 300 mil", "bal:ban:300000"],
+    ["agrega la cuenta Nequi con saldo 50 mil", "acc:Nequi:50000"], ["agrega subcategoría gimnasio en ocio", "sub:ocio:Gimnasio"], ["pon el tema oscuro", "th:dark"], ["pon el tema rosa", "th:rose"], ["zapatos rosa 50 mil", null], ["avísame al 90 por ciento", "lm:90"], ["saldo de la cuenta bancaria 300 mil", "bal:ban:300000"],
     ["change language to Spanish and leisure 10 percent", "lang:es set:ocio:10"],
     ...["ocio 50 mil", "almuerzo 20 mil", "zapatos 50 mil con 10 por ciento de descuento", "agrega almuerzo 20 mil cuenta bancaria", "sueldo mensual 2 millones", "me pagaron 500 mil", "me pagan 20 mil", "me pagan 20", "pagué el curso de inglés 200 mil", "agrega ingreso 500 mil", "cobro de arriendo 300 mil", "borra la categoría ocio", "guardar cambio"].map(q => [q, null]),
   ];
@@ -346,6 +346,16 @@ prueba("modo claro, oscuro y automático", async p => {
   await op("").click(); assert.deepEqual(await ve(), ["", ...OSCURO]);
   await p.click("[data-a=tab][data-v=res]"); await p.emulateMedia({ colorScheme: "light" });
   await p.waitForFunction(() => document.querySelector(".hth [data-a=th]").dataset.v === "dark"); assert.deepEqual(await ve(), ["", ...CLARO], "sigue al teléfono");
+});
+prueba("tema rosa con dorado", async p => {
+  const ve = () => p.evaluate(() => [S.th, getComputedStyle(document.body).backgroundColor, document.querySelector("meta[name=theme-color]").content]), ROSA = ["rose", "rgb(253, 226, 234)", "#b23a63"];
+  await p.emulateMedia({ colorScheme: "dark" }); await p.click("[data-a=tab][data-v=aju]"); await p.click('.tha [data-v="rose"]');
+  assert.deepEqual(await ve(), ROSA, "manda la elección, no el teléfono"); assert.equal(await p.locator('.tha [data-v="rose"]').getAttribute("aria-pressed"), "true");
+  await p.reload(); assert.deepEqual(await ve(), ROSA, "se recuerda al volver a abrir");
+  await p.click("[data-a=tab][data-v=res]"); await p.click(".hth [data-a=th]"); assert.equal((await ve())[0], "dark");
+  await p.click(".hth [data-a=th]"); assert.deepEqual(await ve(), ROSA, "del oscuro vuelve al rosa, no al verde");
+  await p.click("[data-a=tab][data-v=aju]"); await p.setViewportSize({ width: 320, height: 800 });
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll(".tha .seg button")].every(b => b.scrollWidth <= b.clientWidth)), true, "los nombres caben en teléfonos angostos");
 });
 prueba("los montos grandes no se cortan en teléfonos angostos", async (p, c) => {
   for (const [w, inc] of [[412, 2400000], [360, 2400000], [360, 98765432], [320, 98765432]]) {

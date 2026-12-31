@@ -7,7 +7,7 @@ const D={en:{
 "Diezmo":"Tithe","Dar":"Giving","Fondo de emergencia":"Emergency fund","Inversión":"Investing","Deudas":"Debt","Gastos fijos":"Fixed expenses","Formación":"Learning","Ocio":"Leisure","Liquidez":"Cash on hand",
 "Lo primero que apartas":"What you set aside first","Ofrendas y ayuda a otros":"Gifts and help for others","Tu red de seguridad":"Your safety net","Largo plazo: acciones, ETFs, BTC":"Long term: stocks, ETFs, BTC","Cuotas para quedar en cero":"Payments to reach zero","Vivienda, comida, servicios":"Housing, food, utilities","Cursos y libros":"Courses and books","Disfrutar sin culpa":"Enjoy it guilt-free","Efectivo disponible":"Cash available",
 "Con deuda":"With debt","Sin deuda":"Debt-free","Equilibrado":"Balanced","Personalizado":"Custom",
-"Tu ingreso, repartido":"Your income, split","Esconder montos":"Hide amounts","Apariencia":"Appearance","Claro":"Light","Oscuro":"Dark","Automático":"Auto","Automático usa el modo claro u oscuro de tu teléfono.":"Auto follows your phone’s light or dark mode.","Cambiar a modo claro":"Switch to light mode","Cambiar a modo oscuro":"Switch to dark mode","Mostrar montos":"Show amounts","Registrado":"Recorded","Asignado":"Assigned","Sin asignar":"Unassigned","Plan contra realidad":"Plan vs. actual","{0} de {1}":"{0} of {1}",
+"Tu ingreso, repartido":"Your income, split","Esconder montos":"Hide amounts","Apariencia":"Appearance","Claro":"Light","Rosa":"Pink","rosa":"pink","Oscuro":"Dark","Automático":"Auto","Automático usa el modo claro u oscuro de tu teléfono.":"Auto follows your phone’s light or dark mode.","Cambiar a modo claro":"Switch to light mode","Cambiar a modo oscuro":"Switch to dark mode","Mostrar montos":"Show amounts","Registrado":"Recorded","Asignado":"Assigned","Sin asignar":"Unassigned","Plan contra realidad":"Plan vs. actual","{0} de {1}":"{0} of {1}",
 "Meta cumplida":"Goal met","Faltan {0}":"{0} to go","Te quedan {0}":"{0} left","Excedido por {0}":"Over by {0}",
 "Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Your percentages add up to {0}. Adjust them in Settings to reach 100%.",
 "Empecemos":"Let’s start","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Your budget is stored only on this device. Pick your language, currency, monthly income and a starting point.",
@@ -40,7 +40,7 @@ pt:{
 "Diezmo":"Dízimo","Dar":"Doar","Fondo de emergencia":"Fundo de emergência","Inversión":"Investimento","Deudas":"Dívidas","Gastos fijos":"Gastos fixos","Formación":"Formação","Ocio":"Lazer","Liquidez":"Liquidez",
 "Lo primero que apartas":"O primeiro que você separa","Ofrendas y ayuda a otros":"Ofertas e ajuda a outros","Tu red de seguridad":"Sua rede de segurança","Largo plazo: acciones, ETFs, BTC":"Longo prazo: ações, ETFs, BTC","Cuotas para quedar en cero":"Parcelas para zerar","Vivienda, comida, servicios":"Moradia, comida, contas","Cursos y libros":"Cursos e livros","Disfrutar sin culpa":"Aproveitar sem culpa","Efectivo disponible":"Dinheiro disponível",
 "Con deuda":"Com dívida","Sin deuda":"Sem dívida","Equilibrado":"Equilibrado","Personalizado":"Personalizado",
-"Tu ingreso, repartido":"Sua renda, dividida","Esconder montos":"Ocultar valores","Apariencia":"Aparência","Claro":"Claro","Oscuro":"Escuro","Automático":"Automático","Automático usa el modo claro u oscuro de tu teléfono.":"O automático segue o modo claro ou escuro do seu celular.","Cambiar a modo claro":"Mudar para o modo claro","Cambiar a modo oscuro":"Mudar para o modo escuro","Mostrar montos":"Mostrar valores","Registrado":"Registrado","Asignado":"Atribuído","Sin asignar":"Não atribuído","Plan contra realidad":"Plano vs. realidade","{0} de {1}":"{0} de {1}",
+"Tu ingreso, repartido":"Sua renda, dividida","Esconder montos":"Ocultar valores","Apariencia":"Aparência","Claro":"Claro","Rosa":"Rosa","rosa":"rosa","Oscuro":"Escuro","Automático":"Automático","Automático usa el modo claro u oscuro de tu teléfono.":"O automático segue o modo claro ou escuro do seu celular.","Cambiar a modo claro":"Mudar para o modo claro","Cambiar a modo oscuro":"Mudar para o modo escuro","Mostrar montos":"Mostrar valores","Registrado":"Registrado","Asignado":"Atribuído","Sin asignar":"Não atribuído","Plan contra realidad":"Plano vs. realidade","{0} de {1}":"{0} de {1}",
 "Meta cumplida":"Meta cumprida","Faltan {0}":"Faltam {0}","Te quedan {0}":"Restam {0}","Excedido por {0}":"Excedido em {0}",
 "Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Suas porcentagens somam {0}. Ajuste-as em Ajustes para chegar a 100%.",
 "Empecemos":"Vamos começar","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Seu orçamento fica salvo apenas neste dispositivo. Escolha idioma, moeda, renda mensal e um ponto de partida.",
@@ -94,20 +94,21 @@ const nl=(navigator.language||"es").slice(0,2);
 const fresh=()=>({v:1,done:0,lang:D[nl]?nl:"es",cur:"USD",cur2:"",inc:0,pre:"base",p:{...PRE.base.p},fOn:0,fix:0,gm:12,ini:{fondo:0,inv:0,liq:0,deuda:0},tx:[],ex:{a:0,p:{...XP}},th:"",cats:DEF.map(c=>({...c,d:1,sub:[]})),ic:[{id:"i1",n:"Sueldo",d:1},{id:"i2",n:"Ganancias extra",d:1},{id:"i3",n:"Otros ingresos",d:1}],acc:[{id:"efe",n:"Efectivo",t:"a",b:0,d:1},{id:"ban",n:"Cuenta bancaria",t:"a",b:0,d:1},{id:"aho",n:"Cuenta de ahorros",t:"a",b:0,d:1},{id:"tar",n:"Tarjeta de crédito",t:"p",b:0,d:1}],rt:JSON.parse(JSON.stringify(RT)),pay:[],rv:3,fc:0,fcH:[],fcX:[],nt:{},tk:[],payd:1,go:[],rec:[],recX:[],db:[],dbe:0,dbo:"a",frq:"m",qd1:15,qd2:30,paya:"",bkAt:0,bkE:30,bkZ:0,lm:80,lmX:{}});
 let S=fresh();
 // Con el bloqueo activo los datos están cifrados en VK (ver «Seguridad» más abajo) y S queda vacío hasta entrar.
+const THS=["light","rose","dark"]; // temas que se pueden elegir; "" es automático
 const VK="mp_v2";let LOCKED=0,DK=null,VID="";
 const vRead=()=>{let x=null;try{x=localStorage.getItem(VK)}catch(e){}if(!x)return null;try{const r=JSON.parse(x);return r&&r.id&&r.p&&r.ct?r:{bad:1}}catch(e){return{bad:1}}};
 // ¿Lo guardado sigue siendo lo de esta pestaña? id va siempre primero en la bóveda.
 const vSame=()=>{const x=localStorage.getItem(VK)||"";return VID?x.startsWith('{"id":"'+VID+'"'):!x||!!LOCKED};
-{const v=vRead();if(v){LOCKED=1;if(LANGS[v.lang])S.lang=v.lang;if(v.th==="dark"||v.th==="light")S.th=v.th}
+{const v=vRead();if(v){LOCKED=1;if(LANGS[v.lang])S.lang=v.lang;if(THS.includes(v.th))S.th=v.th}
  else try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S=Object.assign(fresh(),r)}catch(e){}}
 // Nunca se guarda sin cifrar si el bloqueo está activo, ni encima de lo que cambió otra pestaña.
 const save=()=>{if(LOCKED)return;try{if(!vSame()){location.reload();return}if(DK)vSave();else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Todo gratis: todas las funciones desbloqueadas. Para volver al modelo Pro, pon TODO_GRATIS=0.
 const TODO_GRATIS=0;
 let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
-// Tema: S.th es "light", "dark" o "" (automático, sigue al teléfono). Los colores están en index.html; thSet aplica el tema y el color de la barra del sistema.
-const DKM=matchMedia("(prefers-color-scheme: dark)"),dk=()=>S.th==="dark"||S.th!=="light"&&DKM.matches;
-function thSet(){const e=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(S.th)e.dataset.theme=S.th;else delete e.dataset.theme;if(m)m.content=dk()?"#0e1714":"#0f4a33"}
+// Tema: S.th es "light", "rose" (rosa claro con dorado), "dark" o "" (automático, sigue al teléfono: claro u oscuro). S.thl recuerda el último tema claro elegido, para volver a él desde el oscuro. Los colores están en index.html; thSet aplica el tema y el color de la barra del sistema.
+const DKM=matchMedia("(prefers-color-scheme: dark)"),dk=()=>S.th==="dark"||!S.th&&DKM.matches,thPon=v=>{S.th=THS.includes(v)?v:"";if(S.th!=="dark")S.thl=S.th};
+function thSet(){const e=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(S.th)e.dataset.theme=S.th;else delete e.dataset.theme;if(m)m.content=dk()?"#0e1714":S.th==="rose"?"#b23a63":"#0f4a33"}
 thSet();
 const t=k=>(D[S.lang]&&D[S.lang][k])||k;
 const f=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
@@ -117,9 +118,10 @@ const MASK="••••••",m$=x=>S.hid?MASK:fm(S.cur).format(x||0);
 const bigM=x=>{const v=m$(x);return S.hid?v:v.replace(/[^\d\s.,\u00a0\u202f\u2212+-]+/g,c=>`<span class="cu">${c}</span>`)};
 const EYE=h=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M4 4l16 16"/>':""}</svg>`;
 const THI=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>':'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>'}</svg>`;
-// Botón rápido del Resumen: pasa al tema contrario del que se ve. En Ajustes están las tres opciones.
-const thBtn=()=>{const l=t(dk()?"Cambiar a modo claro":"Cambiar a modo oscuro");return `<button class="eye" data-a="th" data-v="${dk()?"light":"dark"}" aria-label="${l}" title="${l}">${THI(!dk())}</button>`};
-const thAju=()=>`<div class="tha"><b id="thl">${t("Apariencia")}</b><div class="seg" role="group" aria-labelledby="thl">${[["light","Claro",THI(0)],["dark","Oscuro",THI(1)],["","Automático",""]].map(([v,n,i])=>`<button data-a="th" data-v="${v}" class="${(S.th||"")===v?"on":""}" aria-pressed="${(S.th||"")===v}">${i}${t(n)}</button>`).join("")}</div><small>${t("Automático usa el modo claro u oscuro de tu teléfono.")}</small></div>`;
+// Botón rápido del Resumen: pasa al tema contrario del que se ve. En Ajustes están todas las opciones.
+const thBtn=()=>{const l=t(dk()?"Cambiar a modo claro":"Cambiar a modo oscuro");return `<button class="eye" data-a="th" data-v="${dk()?S.thl||"light":"dark"}" aria-label="${l}" title="${l}">${THI(!dk())}</button>`};
+const THR=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18z" fill="#b23a63"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#f6c453"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const thAju=()=>`<div class="tha"><b id="thl">${t("Apariencia")}</b><div class="seg" role="group" aria-labelledby="thl">${[["light","Claro",THI(0)],["rose","Rosa",THR],["dark","Oscuro",THI(1)],["","Automático",""]].map(([v,n,i])=>`<button data-a="th" data-v="${v}" class="${(S.th||"")===v?"on":""}" aria-pressed="${(S.th||"")===v}">${i}${t(n)}</button>`).join("")}</div><small>${t("Automático usa el modo claro u oscuro de tu teléfono.")}</small></div>`;
 const conv=(x,a,b)=>x/(S.rt.r[a]||1)*(S.rt.r[b]||1);
 // Cambio de moneda principal: convierte todos los montos guardados con la tasa del momento y deja deshacer.
 let CU=null;const CU0=["COP","CLP"];
@@ -876,7 +878,7 @@ const CFV=new RegExp(VCV.source.replace(/^\^\(|\)\$$/g,"").replace(/^/,"^(")+"|i
  CFB=/\b(presupuestos?|plan|porcentajes?|categorias?|limite|percentages?|percent|budget|category|porcentage(m|ns)|orcamento)\b/g,
  CFC={diezmo:"diezmos,tithe",dar:"ofrenda,ofrendas,donaciones,giving",fondo:"fondo,emergencia,emergencias,emergency fund,emergency",inv:"inversiones,investments,investing",deuda:"deuda,debts,debt",fijos:"fijos,fixed expenses",form:"educacion,education",ocio:"entretenimiento,entertainment",liq:"ahorro,ahorros,savings"},
  CFL=[["es",/\b(espanol|castellano|spanish|espanhol)\b/g],["en",/\b(ingles|english)\b/g],["pt",/\b(portugues|portuguese)\b/g]],
- CFK=["lang","cur2","inc","pre","p","fOn","fix","gm","ini","cats","ic","acc","frq","payd","qd1","qd2","lm","rv","th","hid"];
+ CFK=["lang","cur2","inc","pre","p","fOn","fix","gm","ini","cats","ic","acc","frq","payd","qd1","qd2","lm","rv","th","thl","hid"];
 const cfLibre=x=>!x.split(" ").some(w=>w&&!CFV.test(w)&&!CFF.test(w));
 // Nombre más largo de la lista [nombre, id] que aparece en x. Devuelve el id y lo que queda de la frase.
 function cfBusca(x,L){let m=null;L.forEach(([n,id])=>{n=n.replace(/[^a-z0-9]+/g," ").trim();if(n&&x.includes(" "+n+" ")&&(!m||n.length>m.n.length))m={n,id}});return m&&{id:m.id,s:x.replace(" "+m.n+" "," ")}}
@@ -906,7 +908,7 @@ function cfOne(L,pend){const W=L.map(x=>x.w),c=" "+W.join(" ")+" ",vb=W.some(w=>
   if(/\b(segunda|second)\b/.test(c)&&W.some(w=>VCM.test(w))){const y=c.replace(/\b(segunda|second)\b/," ");if(/\b(ninguna|none|nenhuma|quit\w*)\b/.test(y))return cfLibre(y.replace(/\b(ninguna|none|nenhuma|monedas?|currency|moeda)\b/g," "))?{k:"cur2",to:"",st:1}:null;const r=voCur(y,1);return r&&r.to?{k:"cur2",to:r.to,st:1}:null}
   const r=voCur(c,pend==="cur");if(r)return{k:"cur",...r,st:1};
   if(pend==="cat"){const m=cfBusca(c,cfCats());if(m&&cfLibre(m.s.replace(CFB," ")))return{k:"sel",c:m.id,st:1}}
-  if(/\b(tema|modo|theme|mode|apariencia|aparencia)\b/.test(c)&&(g=c.match(/\b(?:(oscuro|dark|escuro)|(claro|light)|(automatico|automatic|auto))\b/)))return cfLibre(c.replace(/\b(tema|modo|theme|mode|apariencia|aparencia)\b/g," ").replace(g[0]," "))?{k:"th",v:g[1]?"dark":g[2]?"light":"",st:1}:null;
+  if(/\b(tema|modo|theme|mode|apariencia|aparencia)\b/.test(c)&&(g=c.match(/\b(?:(oscuro|dark|escuro)|(claro|light)|(automatico|automatic|auto)|(rosad[oa]|rosa|pink|rose))\b/)))return cfLibre(c.replace(/\b(tema|modo|theme|mode|apariencia|aparencia)\b/g," ").replace(g[0]," "))?{k:"th",v:g[1]?"dark":g[2]?"light":g[4]?"rose":"",st:1}:null;
   if((g=c.match(/\b(?:(ocult\w*|escond\w*|hide)|(muestra|mostrar|muestrame|mostre|show))\b/))&&/\b(montos|saldos|valores|cantidades|amounts|balances)\b/.test(c))return cfLibre(c.replace(/\b(montos|saldos|valores|cantidades|amounts|balances)\b/g," "))?{k:"hid",v:g[1]?1:0,st:1}:null}
  // Cada cuánto y qué día llega el pago
  const PA=/\b(me (pagan|pagaran)|(dias?|fechas?) de (pago|cobro)|dias? (en )?que (cobro|recibo( mi ingreso)?|me pagan)|cobro|frecuencia( de (pago|cobro))?|i get paid|get paid|payday|pay day)\b/g;
@@ -964,7 +966,7 @@ function cfDo(ops,no,prev){voSync();VZ.t="";const J=()=>Object.fromEntries(CFK.m
    else if(!curMove(S.cur,o.to))mal("No pude convertir ese monto.");
    else{cu=CU;const n=+F.a;if(n>0)F.a=String(CU0.includes(S.cur)?Math.round(n*CU.r):r2(n*CU.r));gc("/evento/moneda-voz",1);ok(cuTx)}}
   else if(k==="cur2"){if(!PRO)mal("La segunda moneda es parte del plan Pro.");else{S.cur2=o.to;ok(()=>t("Segunda moneda (opcional)")+": "+(S.cur2||t("Ninguna")))}}
-  else if(k==="th"){S.th=o.v;ok(()=>f("Tema: {0}",t(S.th==="light"?"claro":S.th==="dark"?"oscuro":"automático")))}
+  else if(k==="th"){thPon(o.v);ok(()=>f("Tema: {0}",t(S.th==="light"?"claro":S.th==="rose"?"rosa":S.th==="dark"?"oscuro":"automático")))}
   else if(k==="hid"){S.hid=o.v;ok(()=>t(S.hid?"Montos escondidos.":"Montos a la vista."))}
   else if(k==="pay"){if(o.f)S.frq=o.f;if(o.d.length===2){[S.qd1,S.qd2]=o.d}else if(o.d.length){if(pyF()!=="m"&&!o.f)S.frq="m";if(pyF()==="q")S.qd1=o.d[0];else S.payd=o.d[0]}
    ok(()=>t("¿Cada cuánto te pagan?")+" "+t({m:"Cada mes",q:"Cada quincena (2 veces al mes)",c:"Cada 14 días",s:"Cada semana"}[pyF()])+(pyF()==="q"?": "+pyQ().join(", "):pyF()==="m"?": "+(+S.payd||1):""))}
@@ -1625,7 +1627,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="ximp"){XM="";xPick();return}
  else if(a==="xsh"){xShare();return}
  else if(a==="xun"){if(XU){tsOff();S.tx=XU;XU=null;XM=t("Se restauraron tus movimientos anteriores.")}}
- else if(a==="th"){S.th=v==="light"||v==="dark"?v:"";thSet();gc("/evento/tema-"+(S.th||"auto"),1)}
+ else if(a==="th"){thPon(v);thSet();gc("/evento/tema-"+(S.th||"auto"),1)}
  else if(a==="rst"){if(!RS){RS=1;R();return}lkWipe()}
  save();R()});
 
