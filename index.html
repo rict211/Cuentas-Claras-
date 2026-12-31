@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Política de seguridad: solo se cargan y contactan estos sitios, y solo corre el código de app.js y qrcode.js: nada de <script> escrito aquí ni en atributos (onerror, onclick…). Si agregas un servicio nuevo, súmalo aquí. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://cuentasclarasapp.goatcounter.com; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://mempool.space; frame-src https://www.tradingview-widget.com https://s.tradingview.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://cuentasclarasapp.goatcounter.com; connect-src 'self' https://api.coinbase.com https://open.er-api.com https://mempool.space; frame-src https://www.tradingview-widget.com https://s.tradingview.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0f5b4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -13,8 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Mis Cuentas Claras">
 <meta name="description" content="Tu dinero con propósito: reparte tu ingreso, registra movimientos y convierte divisas en vivo.">
 <title>Mis Cuentas Claras</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* La letra va dentro de la app: pedirla a otro sitio dejaba la pantalla en blanco con mala señal. */
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(fuentes/bricolage-600.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fuentes/bricolage-700.woff2) format("woff2")}
 :root{--bg:#f1f4f0;--card:#fbfcfa;--ink:#14231e;--mut:#5d6d66;--brand:#0f5b4a;--on:#fff;--ok:#1c7a4c;--bad:#b53a3a;--line:#d8e0da;--track:#e1e8e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--ok:#58c486;--bad:#ea8379;--line:#26362f;--track:#22312b;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1714;--card:#15211d;--ink:#e6efeb;--mut:#93a59d;--brand:#4cb596;--on:#08130f;--ok:#58c486;--bad:#ea8379;--line:#26362f;--track:#22312b;color-scheme:dark}

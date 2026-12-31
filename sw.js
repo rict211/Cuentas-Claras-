@@ -1,13 +1,17 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v34";
-const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js"];
+const VERSION = "cc-v35";
+const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js", "fuentes/bricolage-600.woff2", "fuentes/bricolage-700.woff2"];
 // Caché aparte con los recordatorios de pago; no se borra al actualizar.
 const AVISOS = "cc-avisos";
-const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
+// Se descarga todo o nada, para que la página y su código sean siempre de la misma versión.
+// ?v= evita que un servidor intermedio entregue un archivo de la versión anterior.
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => fetch(u + "?v=" + VERSION, { cache: "reload" }).then(r => {
+    if (!r.ok) throw new Error(u + " " + r.status);
+    return c.put(u, r);
+  })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -16,45 +20,29 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
+const guardado = k => caches.open(VERSION).then(c => c.match(k));
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // La app: primero la red (para recibir actualizaciones), si no hay conexión, la copia guardada.
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(r => {
-      if (r.redirected) return Response.redirect(r.url, 302);
-      // Solo la app se guarda como index.html; otras páginas (roadmap, descargar) no la reemplazan.
-      const esApp = /\/(index\.html)?$/.test(url.pathname);
-      if (r.ok && esApp) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); }
-      return r;
-    }).catch(() => /\/(index\.html)?$/.test(url.pathname) ? caches.match("index.html") : caches.match(req).then(hit => hit || caches.match("index.html"))));
+    // La app abre siempre desde la copia guardada, sin esperar a la red: con wifi sin datos o señal muy débil
+    // la red no falla, se queda colgada. Las versiones nuevas llegan al cambiar VERSION (la app se recarga sola).
+    if (/\/(index\.html)?$/.test(url.pathname)) e.respondWith(guardado("index.html").then(hit => hit || fetch(req)));
+    // Otras páginas (roadmap, descargar): de la red y, si no hay, se abre la app.
+    else e.respondWith(fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+      .then(r => r.redirected ? Response.redirect(r.url, 302) : r)
+      .catch(() => guardado("index.html").then(hit => hit || Response.error())));
     return;
   }
 
-  // El código de la app va igual que la página: primero la red, para que las dos sean de la misma versión.
-  if (url.origin === location.origin && url.pathname.endsWith("/app.js")) {
-    e.respondWith(fetch(req.url, { cache: "no-cache" }).then(r => {
-      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put("app.js", copy)); return r; }
-      return caches.match("app.js").then(hit => hit || r);
-    }).catch(() => caches.match("app.js")));
-    return;
-  }
-
-  // Archivos propios (íconos, manifiesto): primero la caché.
+  // Archivos propios (código, letra, íconos): primero la copia guardada.
   if (url.origin === location.origin) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+    e.respondWith(guardado(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return r;
-    })));
-    return;
-  }
-
-  // Tipografía: se guarda para verse igual sin conexión.
-  if (FONTS.includes(url.hostname)) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-      const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return r;
     })));
   }
   // Tasas de cambio y TradingView van siempre directo a la red (datos en vivo).
