@@ -347,5 +347,17 @@ prueba("modo claro, oscuro y automático", async p => {
   await p.click("[data-a=tab][data-v=res]"); await p.emulateMedia({ colorScheme: "light" });
   await p.waitForFunction(() => document.querySelector(".hth [data-a=th]").dataset.v === "dark"); assert.deepEqual(await ve(), ["", ...CLARO], "sigue al teléfono");
 });
+prueba("los montos grandes no se cortan en teléfonos angostos", async (p, c) => {
+  for (const [w, inc] of [[412, 2400000], [360, 2400000], [360, 98765432], [320, 98765432]]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    const mal = await p.evaluate(inc => {
+      S.inc = inc; S.tx = [{ id: 1, d: td(), ac: S.acc[0].id, ic: "", t: "out", c: "fijos", s: "", dt: "", a: Math.round(inc / 2), n: "" }]; const mal = [];
+      const fuera = (sel, lim) => document.querySelectorAll(sel).forEach(e => { const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().right > lim + .5) mal.push(e.textContent); });
+      T = "res"; R(); const h = document.querySelector(".hero"), b = h.getBoundingClientRect(); fuera(".hero .kv div", b.right - parseFloat(getComputedStyle(h).paddingRight));
+      T = "aju"; OP.p = true; R(); fuera("[data-s=p] .xr b", document.querySelector("#app").getBoundingClientRect().right - 16); return mal;
+    }, inc);
+    assert.deepEqual(mal, [], `${w}px con ${inc}`);
+  }
+});
 for (const f of ["inicio", "descargar", "privacidad", "roadmap"])
   prueba(`${f}.html abre sin que sus reglas bloqueen nada`, async p => { await p.goto(`${URL_}/${f}.html`); assert.ok((await p.locator("body").innerText()).length > 100); }, { armar: false });
