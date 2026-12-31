@@ -168,6 +168,22 @@ prueba("convierte un gasto dictado en otra moneda", async p => {
   // Pesos sin país conocido y app en dólares: no guarda sola.
   await p.evaluate(() => { S.cur = "USD"; Object.defineProperty(navigator, "languages", { value: ["es-419"] }); }); await di("taxi 15 mil pesos guardar cambio"); assert.equal(await cuantos(p), 1); assert.match(await p.locator("#app").innerText(), /qué país/);
 });
+prueba("ajustes por voz: el micrófono de abajo dicta desde cualquier pantalla", async (p, c) => {
+  // Un micrófono de mentira que entrega la frase de window.DICE.
+  await c.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { window.OYE = this; } abort() { } }; });
+  await p.reload(); const b = p.locator("#mic button"), oir = q => p.evaluate(q => { const r = [[{ transcript: q }]]; OYE.onresult({ results: r }); }, q), txt = () => p.locator("#app").innerText();
+  for (const x of ["res", "his", "met", "reg", "div", "aju"]) {
+    await p.click(`[data-a=tab][data-v=${x}]`); assert.ok(await b.isVisible(), x);
+    const [m, t] = [await b.boundingBox(), await p.locator("#tabs").boundingBox()]; assert.ok(m.y + m.height <= t.y, "no tapa el menú");
+  }
+  await p.click("[data-a=tab][data-v=res]"); await b.click(); assert.match(await txt(), /Escuchando/); assert.match(await b.innerText(), /Detener/);
+  await oir("almuerzo 20 mil guardar cambio"); assert.equal(await cuantos(p), 1);
+  await p.click("[data-a=tab][data-v=met]"); await b.click(); await oir("tema oscuro"); assert.equal(await p.evaluate(() => S.th), "dark");
+  await p.click("[data-a=tab][data-v=aju]"); await b.click(); await oir("ocio 12 por ciento"); assert.deepEqual(await p.evaluate(() => [T, S.p.ocio]), ["aju", 12]);
+  await b.click(); await oir("taxi 15 mil"); assert.equal(await p.evaluate(() => T), "reg"); assert.equal(await p.inputValue("#ra"), "15000");
+  await b.click(); await b.click(); assert.match(await b.innerText(), /Dictar/); // el segundo toque lo detiene
+  await p.locator("#rn").focus(); assert.ok(!await b.isVisible()); // no estorba al escribir
+});
 prueba("bloquea con PIN, cifra lo guardado y vuelve a abrir", async p => {
   await anotar(p, "4321", "Secreto"); await p.evaluate(() => lkDo("pin"));
   await p.fill("#lki", "482915"); await p.fill("#lkj", "482915"); if (await p.locator("#lkj").count()) await p.click("#lkgo").catch(() => {});

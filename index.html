@@ -59,7 +59,7 @@ textarea{height:90px;font-size:12px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#16302a}}
 :root[data-theme="dark"]{--glow:#16302a}
 body{background:radial-gradient(120% 55% at 50% -8%,var(--glow),var(--bg) 70%) no-repeat,var(--bg);min-height:100vh}
-#app{padding-bottom:140px}
+#app{padding-bottom:176px}
 .nav button{background:var(--card);border:1px solid var(--line);border-radius:50%;width:42px;height:42px;font-size:1.4rem;line-height:1}.nav h2{font-size:1.25rem}
 .hero{background:linear-gradient(150deg,#14735d,#082e26);color:#fff;border-radius:26px;padding:20px 20px 18px;margin:14px 0 6px;box-shadow:0 14px 30px -12px rgba(8,46,38,.55);position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07)}
@@ -91,11 +91,13 @@ input,select,textarea{border-radius:14px;padding:12px 14px}
 .him{margin-top:18px;border-bottom:2px solid var(--ink);padding-bottom:8px}.him h3{margin:0}.him h3:first-letter{text-transform:uppercase}.him .kv{margin-top:4px;font-variant-numeric:tabular-nums}.him .kv{flex-wrap:wrap;gap:4px 12px}.him .kv div{flex:1 0 auto;font-size:.86rem;white-space:nowrap}#hl .mv{gap:6px}#hl .mv>div{min-width:0;overflow-wrap:break-word}#hl .mv>span{white-space:nowrap;font-size:.94rem}#hl .mv button{width:34px;flex:0 0 34px}.two select{min-width:0;flex:1}
 .tnc{position:relative;display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:14px;border-bottom:1px solid var(--line)}.tnc button{position:relative;flex:1;min-width:0;height:150px;padding:0}.tnc i{position:absolute;bottom:0;left:0;right:0;margin:0 auto;width:60%;max-width:34px;background:var(--brand);opacity:.65;border-radius:4px 4px 0 0}.tnc .on i{opacity:1}.tnc i.tns{display:flex;flex-direction:column-reverse;gap:1px;background:none;overflow:hidden}.tns u{display:block;min-height:1px}.tnl{margin-top:10px}.tnl button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;border-bottom:1px solid var(--line)}.tnl b{width:12px;height:12px;border-radius:4px;flex:0 0 12px}.tnl span{flex:1;min-width:0;overflow-wrap:anywhere}.tnl span+span{flex:0 0 auto;font-variant-numeric:tabular-nums}.tnl small{display:inline-block;min-width:3em;text-align:right}.tnl em{color:var(--mut);font-style:normal;width:.6em}.tna{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.7;pointer-events:none}.tnx{display:flex;gap:2px}.tnx span{flex:1;text-align:center;font-size:.78rem;color:var(--mut);padding-top:4px}.tnx .on{color:var(--ink);font-weight:700}.tnt{width:100%;border-collapse:collapse;font-size:.88rem}.tnt td{padding:5px 0;border-bottom:1px solid var(--line)}.tnt td+td{text-align:right;font-variant-numeric:tabular-nums}
 .tabs button{min-width:0;padding:1px 0;font-size:clamp(.6rem,3vw,.76rem)}
-.cov #app,.cov #tabs{visibility:hidden}#lkb{max-width:380px;margin:0 auto}#lkb .warn{color:var(--bad);font-size:.95rem}
+#mic{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom,0px));max-width:532px;margin:0 auto;display:flex;justify-content:flex-end;pointer-events:none}#mic:empty,body:has(#app input:focus) #mic{display:none}#mic button{pointer-events:auto;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 20px 0 16px;border-radius:28px;border:3px solid var(--bg);background:linear-gradient(150deg,#14735d,#0b4a3c);color:#fff;font-weight:700;box-shadow:0 10px 22px -6px rgba(11,74,60,.8)}#mic svg{flex:none}#mic button.on{background:#b53a3a;animation:mic 1.4s ease-in-out infinite}@keyframes mic{50%{box-shadow:0 0 0 9px rgba(181,58,58,.28)}}@media(prefers-reduced-motion:reduce){#mic button.on{animation:none}}
+.cov #app,.cov #mic,.cov #tabs{visibility:hidden}#lkb{max-width:380px;margin:0 auto}#lkb .warn{color:var(--bad);font-size:.95rem}
 </style></head>
 <body>
 <main id="app"><p class="mut" style="text-align:center;padding-top:40vh">Cargando…</p></main>
 <div id="ts" role="status" aria-live="polite"></div>
+<div id="mic"></div>
 <nav class="tabs" id="tabs">
 </nav>
 <script src="app.js"></script>
