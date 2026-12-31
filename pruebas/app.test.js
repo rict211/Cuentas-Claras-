@@ -88,6 +88,30 @@ prueba("registra por frase y cuenta los repetidos de un Excel", async p => {
   const m = await p.evaluate(() => { const g = ["2026-12-01", "Gasto", "Ocio", "20.000", "a"]; return xImport([{ r: [["Fecha", "Tipo", "Categoría", "Monto", "Nota"], g, g] }]); });
   assert.match(m, /repetidos en el archivo: 1/); assert.equal(await cuantos(p), 2);
 });
+prueba("el dictado elige la cuenta que se nombra", async p => {
+  // [frase, cuenta, categoría o null para no revisarla, nota o null]
+  const casos = [
+    ["almuerzo 20 mil cuenta bancaria", "ban", "fijos", "Almuerzo"], ["ayer almuerzo 20 mil en la cuenta bancaria", "ban", "fijos", "Almuerzo"],
+    ["Almuerzo 20.000 bancaria", "ban", "fijos", "Almuerzo"], ["cuenta bancaria almuerzo 20 mil", "ban", "fijos", "Almuerzo"],
+    ["gasté 20 mil en almuerzo con el banco", "ban", "fijos", "Almuerzo"], ["taxi 15 mil pagado con tarjeta débito", "ban", "fijos", "Taxi"],
+    ["cine 30 mil en efectivo", "efe", "ocio", "Cine"], ["pagué en efectivo 30 mil de cine", "efe", "ocio", "Cine"],
+    ["almuerzo 20 mil con tarjeta de crédito", "tar", "fijos", "Almuerzo"], ["almuerzo 20 mil tarjeta", "tar", "fijos", "Almuerzo"],
+    ["mercado 90 mil de la cuenta de ahorros el 15 de diciembre", "aho", "fijos", "Mercado"], ["almuerzo 20 mil con Nequi", "nq", "fijos", "Almuerzo"],
+    ["almuerzo 20 mil davi plata", "dv", "fijos", "Almuerzo"], ["me pagaron el sueldo 2 millones en la cuenta bancaria", "ban", null, null],
+    ["me consignaron 500 mil a la cuenta de ahorros", "aho", null, null], ["cuenta bancaria", "ban", null, null], ["en efectivo", "efe", null, null],
+    ["pagué la tarjeta de crédito 200 mil", "", "deuda", null], ["pagué 200 mil de la tarjeta de crédito con la cuenta bancaria", "ban", "deuda", null],
+    ["pasé 50 mil a la cuenta de ahorros", "", "liq", null], ["ahorro 50 mil", "", "liq", null], ["ahorré 50 mil en efectivo", "efe", "liq", null],
+    ["la cuenta del restaurante 50 mil", "", "ocio", null], ["comisión del banco 10 mil", "", "", null], ["retiro de efectivo 100 mil", "", "", null], ["almuerzo 20 mil", "", "fijos", "Almuerzo"],
+  ];
+  const r = await p.evaluate(c => { S.acc.push({ id: "nq", n: "Cuenta Nequi", t: "a", b: 0, d: 0 }, { id: "dv", n: "Daviplata", t: "a", b: 0, d: 0 }); return c.map(([q]) => voParse(q, null, "out")); }, casos);
+  assert.deepEqual(casos.map(([q, , c, n], i) => [q, r[i].ac, c === null ? null : r[i].c, n === null ? null : r[i].n]), casos);
+  assert.deepEqual(await p.evaluate(() => { S.lang = "en"; const a = voParse("lunch 20 with bank account", null, "out"); S.lang = "pt"; const b = voParse("almoço 20 na conta bancária", null, "out"); S.lang = "es"; return [a.ac, a.n, b.ac, b.n]; }), ["ban", "Lunch", "ban", "Almoço"]);
+  // En el formulario: se elige, se puede corregir diciendo solo la cuenta y se guarda con ella.
+  await p.fill("#voq", "almuerzo 20 mil cuenta bancaria"); await p.click("[data-a=vou]"); assert.equal(await p.inputValue("#rac"), "ban");
+  await p.fill("#voq", "en efectivo"); await p.click("[data-a=vou]"); assert.equal(await p.inputValue("#rac"), "efe"); assert.equal(await p.inputValue("#ra"), "20000");
+  await p.fill("#voq", "cuenta bancaria guardar cambio"); await p.click("[data-a=vou]");
+  assert.deepEqual(await p.evaluate(() => S.tx.map(x => [x.ac, x.a, x.n])), [["ban", 20000, "Almuerzo"]]); assert.match(await p.locator("#app").innerText(), /Guardado: .*Cuenta bancaria/);
+});
 prueba("bloquea con PIN, cifra lo guardado y vuelve a abrir", async p => {
   await anotar(p, "4321", "Secreto"); await p.evaluate(() => lkDo("pin"));
   await p.fill("#lki", "482915"); await p.fill("#lkj", "482915"); if (await p.locator("#lkj").count()) await p.click("#lkgo").catch(() => {});
