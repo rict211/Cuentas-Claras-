@@ -107,7 +107,7 @@ const TODO_GRATIS=0;
 let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
 // Tema: S.th es "light", "dark" o "" (automático, sigue al teléfono). Los colores están en index.html; thSet aplica el tema y el color de la barra del sistema.
 const DKM=matchMedia("(prefers-color-scheme: dark)"),dk=()=>S.th==="dark"||S.th!=="light"&&DKM.matches;
-function thSet(){const e=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(S.th)e.dataset.theme=S.th;else delete e.dataset.theme;if(m)m.content=dk()?"#0e1714":"#0f5b4a"}
+function thSet(){const e=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(S.th)e.dataset.theme=S.th;else delete e.dataset.theme;if(m)m.content=dk()?"#0e1714":"#0f4a33"}
 thSet();
 const t=k=>(D[S.lang]&&D[S.lang][k])||k;
 const f=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);

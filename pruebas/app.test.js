@@ -337,7 +337,7 @@ prueba("el botón de cámara ofrece foto, imagen, pegar y escribir desde cualqui
 });
 prueba("modo claro, oscuro y automático", async p => {
   const ve = () => p.evaluate(() => [S.th, getComputedStyle(document.body).backgroundColor, document.querySelector("meta[name=theme-color]").content]);
-  const CLARO = ["rgb(241, 244, 240)", "#0f5b4a"], OSCURO = ["rgb(14, 23, 20)", "#0e1714"], op = v => p.locator(`.tha [data-v="${v}"]`);
+  const CLARO = ["rgb(234, 246, 240)", "#0f4a33"], OSCURO = ["rgb(14, 23, 20)", "#0e1714"], op = v => p.locator(`.tha [data-v="${v}"]`);
   await p.emulateMedia({ colorScheme: "light" }); await p.click("[data-a=tab][data-v=res]"); assert.deepEqual(await ve(), ["", ...CLARO]);
   await p.click(".hth [data-a=th]"); assert.deepEqual(await ve(), ["dark", ...OSCURO]);
   await p.reload(); assert.deepEqual(await ve(), ["dark", ...OSCURO], "se recuerda al volver a abrir");

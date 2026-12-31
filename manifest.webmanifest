@@ -8,8 +8,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f4f0",
-  "theme_color": "#0f5b4a",
+  "background_color": "#eaf6f0",
+  "theme_color": "#0f4a33",
   "categories": ["finance", "productivity"],
   "share_target": {
     "action": "./compartir",
