@@ -3,15 +3,16 @@ const { test, before, after } = require("node:test"), assert = require("node:ass
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path");
 const { chromium, devices } = require("playwright");
 
-const RAIZ = path.join(__dirname, ".."), TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-let srv, nav, URL_;
+const RAIZ = path.join(__dirname, ".."), TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2" };
+let srv, nav, URL_, colgada = false, swNuevo = "";
 before(async () => {
   srv = http.createServer((q, r) => {
+    if (colgada) return; // conectado pero sin datos: la red no responde ni falla
     let u = new URL(q.url, "http://x").pathname; if (u === "/") u = "/index.html";
     if (u === "/marco") { r.writeHead(200, { "content-type": TIPOS[".html"] }); return r.end('<iframe src="/" width="400" height="600"></iframe>'); }
     const f = path.normalize(path.join(RAIZ, u));
     if (!f.startsWith(RAIZ + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { "content-type": TIPOS[path.extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f));
+    r.writeHead(200, { "content-type": TIPOS[path.extname(f)] || "application/octet-stream" }); r.end(u === "/sw.js" && swNuevo ? fs.readFileSync(f, "utf8").replace(/const VERSION = "[^"]*"/, `const VERSION = "${swNuevo}"`) : fs.readFileSync(f));
   });
   await new Promise(ok => srv.listen(0, "127.0.0.1", ok));
   URL_ = `http://localhost:${srv.address().port}`; nav = await chromium.launch();
@@ -125,10 +126,32 @@ prueba("no se abre dentro de otra página", async (p, c, malos) => {
   await f.locator("a", { hasText: "Abrir Mis Cuentas Claras" }).waitFor(); assert.equal(await f.locator("#tabs button").count(), 0);
   assert.equal(malos.length, 1); malos.length = 0;
 }, { armar: false });
-prueba("abre sin internet después de la primera visita", async (p, c) => {
-  await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.waitForFunction(async () => { for (const k of await caches.keys()) if (await (await caches.open(k)).match("app.js")) return !!navigator.serviceWorker.controller; });
-  await c.setOffline(true); await p.reload(); await p.locator("#app button").first().waitFor();
+const conCopia = async p => { await p.goto(URL_); await p.waitForFunction(() => !!navigator.serviceWorker.controller); };
+prueba("sin internet abre, guarda un gasto y lo conserva", async (p, c) => {
+  await conCopia(p); await c.setOffline(true); await p.reload(); await p.locator("#app button").first().waitFor();
+  await p.evaluate(() => { S.done = 1; S.cur = "COP"; S.inc = 2000000; save(); T = "reg"; R(); });
+  await anotar(p, "20000", "Café"); assert.equal(await cuantos(p), 1);
+  await p.reload(); assert.equal(await cuantos(p), 1);
+  assert.ok(await p.evaluate(async () => (await document.fonts.load('700 20px "Bricolage Grotesque"')).length));
+  for (const v of ["res", "his", "met", "reg", "div", "aju", "plan"]) {
+    await p.evaluate(v => { T = v; R(); }, v); assert.ok((await p.locator("#app").innerText()).length > 40, v);
+  }
+}, { sw: "allow", armar: false });
+prueba("abre con wifi o señal sin datos (la red se queda colgada)", async (p, c) => {
+  await conCopia(p); await p.close(); colgada = true;
+  try {
+    for (const u of ["/", "/?src=play", "/index.html"]) {
+      const q = await c.newPage(); await q.goto(URL_ + u, { timeout: 4000 }); await q.locator("#app button").first().waitFor({ timeout: 4000 }); await q.close();
+    }
+  } finally { colgada = false; }
+}, { sw: "allow", armar: false });
+prueba("la app instalada se actualiza sola a la versión nueva", async p => {
+  await conCopia(p); swNuevo = "cc-nueva";
+  try {
+    await p.reload();
+    await p.waitForFunction(async () => { const k = await caches.keys(); return k.includes("cc-nueva") && !k.some(x => /^cc-v/.test(x)); });
+    await p.locator("#app button").first().waitFor();
+  } finally { swNuevo = ""; }
 }, { sw: "allow", armar: false });
 for (const f of ["inicio", "descargar", "privacidad", "roadmap"])
   prueba(`${f}.html abre sin que sus reglas bloqueen nada`, async p => { await p.goto(`${URL_}/${f}.html`); assert.ok((await p.locator("body").innerText()).length > 100); }, { armar: false });

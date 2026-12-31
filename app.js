@@ -1343,7 +1343,8 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  const check=()=>{if(reg&&navigator.onLine&&Date.now()-lastChk>15e3){lastChk=Date.now();reg.update().catch(()=>{})}};
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(upd)reload();else check()}});
  addEventListener("focusout",()=>{if(upd)setTimeout(()=>{if(upd&&!busy())reload()},400)});
- addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{reg=r;lastChk=Date.now()}).catch(()=>{}))}
+ // Sin esperar a "load": así la copia para usar sin internet se guarda aunque algo externo tarde o la visita sea corta.
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{reg=r;lastChk=Date.now()}).catch(()=>{})}
 // Recordatorios de pago: se revisan al abrir, cada minuto y al volver a la app.
 setTimeout(avEval,1500);setInterval(avEval,6e4);setInterval(rcTick,6e4);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){rcTick();avEval()}else avStore()});
