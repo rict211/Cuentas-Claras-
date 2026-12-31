@@ -1,9 +1,12 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v35";
+const VERSION = "cc-v36";
 const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js", "fuentes/bricolage-600.woff2", "fuentes/bricolage-700.woff2"];
 // Caché aparte con los recordatorios de pago; no se borra al actualizar.
 const AVISOS = "cc-avisos";
+// Lector de facturas (carpeta lector/, unos 6 MB): se guarda al usarlo por primera vez y no se borra al actualizar.
+// Si cambias un archivo de lector/, cambia este nombre.
+const LECTOR = "cc-lector-1";
 
 // Se descarga todo o nada, para que la página y su código sean siempre de la misma versión.
 // ?v= evita que un servidor intermedio entregue un archivo de la versión anterior.
@@ -16,7 +19,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AVISOS).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AVISOS && k !== LECTOR).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -40,6 +43,13 @@ self.addEventListener("fetch", e => {
 
   // Archivos propios (código, letra, íconos): primero la copia guardada.
   if (url.origin === location.origin) {
+    if (/\/lector\/[^/]+$/.test(url.pathname)) {
+      e.respondWith(caches.open(LECTOR).then(c => c.match(req).then(hit => hit || fetch(req).then(r => {
+        if (r.ok) { const copy = r.clone(); e.waitUntil(c.put(req, copy).catch(() => {})); }
+        return r;
+      }))));
+      return;
+    }
     e.respondWith(guardado(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return r;

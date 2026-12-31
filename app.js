@@ -249,7 +249,7 @@ const mvRow=x=>`<div class="mv"><div><b>${x.t==="in"?t("Ingreso")+(S.ic.some(q=>
 function vReg(){
  const p=eff(),c0=cat(F.c)||S.cats[0],opts=S.cats.filter(c=>p[c.id]>0||c.id===c0.id).map(c=>`<option value="${c.id}" ${c.id===c0.id?"selected":""}>${nm(c)}</option>`).join("");
  const mt=S.tx.filter(inM).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
- return `<h2>${t(F.e?"Editar movimiento":"Registrar")}</h2>${lmNow()}${voBox()}<div class="seg"><button data-a="tp" data-v="out" class="${F.t==="out"?"on":""}">${t("Gasto o aporte")}</button><button data-a="tp" data-v="in" class="${F.t==="in"?"on":""}">${t("Ingreso")}</button></div>
+ return `<h2>${t(F.e?"Editar movimiento":"Registrar")}</h2>${lmNow()}${voBox()}${ftBox()}<div class="seg"><button data-a="tp" data-v="out" class="${F.t==="out"?"on":""}">${t("Gasto o aporte")}</button><button data-a="tp" data-v="in" class="${F.t==="in"?"on":""}">${t("Ingreso")}</button></div>
  ${F.t==="out"?`<label>${t("Categoría")}<select id="rc">${opts}</select></label>${c0.sub.length?`<label>${t("Subcategoría")}<select id="rs"><option value="">${t("Sin subcategoría")}</option>${c0.sub.map(s=>`<option ${s===F.s?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`:""}${(c0.sn&&c0.sn[F.s]||[]).length?`<label>${t("Detalle")}<select id="rt"><option value="">—</option>${c0.sn[F.s].map(x=>`<option ${x===F.dt?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""}`:`<label>${t("Categoría de ingreso")}<select id="rci">${S.ic.map(c=>`<option value="${c.id}" ${c.id===(F.ic||S.ic[0].id)?"selected":""}>${ian(c)}</option>`).join("")}</select></label>`}
  ${F.t==="out"&&c0.id==="liq"&&S.go.length?`<label>${t("Meta de ahorro (opcional)")}<select id="rg"><option value="">${t("Ninguna")}</option>${S.go.map(g=>`<option value="${g.id}" ${g.id===F.g?"selected":""}>${goN(g)}</option>`).join("")}</select></label>`:""}
  ${F.t==="out"&&c0.id==="deuda"&&S.db.length?`<label>${t("¿Cuál deuda? (opcional)")}<select id="rg"><option value="">${t("Ninguna")}</option>${S.db.map(g=>`<option value="${g.id}" ${g.id===F.g?"selected":""}>${goN(g)}</option>`).join("")}</select></label>`:""}
@@ -819,6 +819,64 @@ function voMic(){voSync();VZ.un=null;if(VZ.on){voStop();R();return}if(!VSR)retur
 function voBox(){return `<label style="margin-top:0">${t("Registro rápido")}<span class="add"><input id="voq" maxlength="120" autocomplete="off" value="${esc(VZ.t)}" placeholder="${t(F.t==="in"?"Ej.: ayer sueldo 2 millones":"Ej.: ayer almuerzo 20 mil")}">${VSR?`<button type="button" class="sec" data-a="vom" aria-pressed="${!!VZ.on}" aria-label="${t(VZ.on?"Detener dictado":"Dictar")}">${VZ.on?"⏹":"🎤"}</button>`:""}<button type="button" class="sec" data-a="vou">${t("Llenar")}</button></span></label>
  ${VZ.on?`<p class="okt" role="status">${t("Escuchando… di qué fue, cuánto y la fecha.")}</p>`:VZ.m?`<p class="${VZ.ok?"okt":"warn"}" role="status">${VZ.m}</p>${VZ.un?`<button class="sec" data-a="vod" style="margin:0 0 14px">${t("Deshacer")}</button>`:""}`:""}${!VZ.on&&!VZ.m?`<p class="mut" style="margin:4px 0"><small>${t("Sirve para gastos e ingresos. Di la fecha, como «15 de diciembre», y termina con «guardar cambio» para guardar sin tocar nada más.")}</small></p>`:""}${VSR&&!VZ.m?`<p class="mut" style="margin:4px 0 14px"><small>${t("Al dictar, tu navegador puede enviar el audio a su servicio de voz. Al escribir, nada sale de tu teléfono.")}</small></p>`:""}`}
 
+// ===== Foto de una factura: el teléfono lee el texto y llena el formulario =====
+// La foto nunca sale del teléfono ni se guarda. El lector (Tesseract, carpeta lector/) se descarga de este mismo sitio solo al usarlo.
+// Nunca guarda solo: puede leer mal un número, así que la persona revisa y toca Guardar.
+const FT={on:0,p:0,w:null};
+function ftPick(cam){if(FT.on)return;voStop();voSync();lkHold();const i=document.createElement("input");i.type="file";i.accept="image/*";if(cam)i.setAttribute("capture","environment");i.style.display="none";document.body.appendChild(i);
+ i.addEventListener("cancel",()=>i.remove());i.addEventListener("change",()=>{const fl=i.files[0];i.remove();if(fl&&!LOCKED)ftRead(fl)});i.click()}
+// Deja la foto en grises, sin sombras (cada punto se compara con el brillo que lo rodea) y sin las líneas de las tablas.
+async function ftImg(fl){const u=URL.createObjectURL(fl);try{const i=new Image();i.src=u;await i.decode();const L=Math.max(i.naturalWidth,i.naturalHeight),k=Math.min(2,2200/L),w=Math.round(i.naturalWidth*k),h=Math.round(i.naturalHeight*k);if(!(w>40&&h>40))throw new Error("img");
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,w,h);x.imageSmoothingQuality="high";x.drawImage(i,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),a=d.data,n=w*h,g=new Uint8Array(n),I=new Float64Array((w+1)*(h+1)),o=new Uint8Array(n),W=w+1,r=20;
+  for(let p=0;p<n;p++)g[p]=.3*a[4*p]+.59*a[4*p+1]+.11*a[4*p+2];
+  for(let y=0;y<h;y++){let s=0;for(let q=0;q<w;q++){s+=g[y*w+q];I[(y+1)*W+q+1]=I[y*W+q+1]+s}}
+  for(let y=0;y<h;y++){const t0=Math.max(0,y-r),t1=Math.min(h,y+r+1);for(let q=0;q<w;q++){const a0=Math.max(0,q-r),a1=Math.min(w,q+r+1),m=(I[t1*W+a1]-I[t0*W+a1]-I[t1*W+a0]+I[t0*W+a0])/((a1-a0)*(t1-t0))||1;o[y*w+q]=Math.max(0,Math.min(255,(g[y*w+q]/m-.55)*510))}}
+  const del=new Uint8Array(n),run=(A,B,at,min)=>{for(let y=0;y<A;y++){let s=0;for(let q=0;q<=B;q++){if(q<B&&o[at(y,q)]<150)s++;else{if(s>min)for(let z=q-s;z<q;z++)del[at(y,z)]=1;s=0}}}};
+  run(h,w,(y,q)=>y*w+q,w*.07);run(w,h,(y,q)=>q*w+y,w*.06);
+  for(let p=0;p<n;p++)if(del[p])for(const e of [-w,-1,0,1,w])if(p+e>=0&&p+e<n)o[p+e]=255;
+  for(let p=0;p<n;p++){a[4*p]=a[4*p+1]=a[4*p+2]=o[p];a[4*p+3]=255}
+  x.putImageData(d,0,0);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("img")),"image/png"))}finally{URL.revokeObjectURL(u)}}
+const ftNum=s=>{s=s.replace(/\s/g,"");const m=s.match(/^(.*)[.,](\d{2})$/);return m?+(m[1].replace(/[.,]/g,"")+"."+m[2]):+s.replace(/[.,]/g,"")};
+// Montos de una línea, sin contar porcentajes, fechas ni números de documento.
+const ftAm=l=>(l.match(/(?<![\d.,\/-])(?:\d{1,3}(?:[.,]\s?\d{3})+(?:[.,]\d{2})?|\d+[.,]\d{2}|\d{2,})(?![\d\/-]|[.,]\d|\s?%)/g)||[]).map(ftNum).filter(v=>v>0);
+function ftDate(L,hoy){const max=ymd(hyAdd(hoy,31)),R=[];
+ const add=(i,s,y,m,D)=>{y=+y;if(y<100)y+=2000;if(y>=2015&&m>=1&&m<=12&&D>=1&&D<=new Date(y,m,0).getDate()){const d=y+"-"+String(m).padStart(2,"0")+"-"+String(D).padStart(2,"0"),a=L[i].slice(0,s);if(d<=max)R.push({d,p:(/emisi|fecha|date|data/i.test(a||L[i-1]||"")?2:0)-(/venc|due|timbrado|res\.|resoluc|vigen|valid/i.test(a)?3:0)})}};
+ L.forEach((l,i)=>{for(const g of l.matchAll(/(?<!\d)(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d\d|\d\d)(?!\d)/g)){let D=+g[1],m=+g[2];if(m>12||S.lang==="en"&&D<=12)[D,m]=[m,D];add(i,g.index,g[3],m,D)}
+  for(const g of l.matchAll(/(?<!\d)(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})(?!\d)/g))add(i,g.index,g[1],+g[2],+g[3]);
+  for(const g of l.matchAll(/(?<!\d)(\d{1,2})[\s\/-]+(?:de\s+)?([a-zç]{3,10})\.?[\s\/-]+(?:de\s+|del\s+)?(20\d\d)/gi)){const k=xn(g[2]),m=VOA.findIndex(x=>x.some(y=>y===k||k.length===3&&y.startsWith(k)));if(m>=0)add(i,g.index,g[3],m+1,+g[1])}});
+ return(R.sort((a,b)=>b.p-a.p)[0]||{d:""}).d}
+// Del texto leído saca el total, la fecha y el comercio. ok=0 si el total no cuadra con los demás números de la factura.
+function ftParse(q,hoy){const L=String(q).split("\n").map(x=>x.trim()).filter(Boolean),R={a:0,d:ftDate(L,hoy||d0()),n:"",ok:1};
+ const de=re=>{const c=L.filter(l=>re.test(l)&&ftAm(l).length);return c.length?ftAm(c[c.length-1]).pop():0};
+ for(const re of [/(total\s*(a|por)\s*pagar|valor a pagar|amount due|grand total)/i,/^(?!.*(sub|iva|impuesto|tax|art[ií]culos|items|ahorr|descuento)).*\btota[l1I]\b/i])if(!R.a)R.a=de(re);
+ if(R.a){const s=de(/sub\s*-?tota[l1I]|\bneto\b/i),i=de(/^\W*(iva|i\.v\.a|impuesto|tax|igv|itbis|iep)/i),e=de(/efectivo|\bcash\b|recibido/i),c=de(/cambio|vueltas?|vuelto|\bchange\b|troco/i),x=[];
+  if(s&&i)x.push(s+i,s);if(e&&c)x.push(e-c);// Con centavos el cruce es exacto; sin centavos se acepta el redondeo del efectivo.
+  const tol=[R.a,...x].some(v=>v%1)?Math.max(.05,R.a*.001):Math.max(1,R.a*.01);if(x.length&&!x.some(v=>Math.abs(v-R.a)<=tol))R.ok=0}
+ const let_=l=>(l.match(/[A-Za-zÁ-ú]/g)||[]).length,co=L.map(l=>l.match(/[A-ZÁ-Ú][\wÁ-ú&. ]{2,40}?\s(?:S\.? ?A\.?(?: ?S\.?)?|LTDA|S\.? ?R\.? ?L|SpA)(?=\W|$)/)).find(Boolean),n=co?co[0]:L.slice(0,6).find(l=>let_(l)>5&&let_(l)>l.length*.6)||"";
+ R.n=n.replace(/^[^\wÁ-ú]+|[^\wÁ-ú.]+$/g,"").replace(/\s+/g," ").slice(0,60);return R}
+function ftLib(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="lector/tesseract.min.js";s.onload=ok;s.onerror=()=>{s.remove();no(new Error("red"))};document.head.appendChild(s)})}
+// Con wifi sin datos la descarga se queda colgada: si no avanza en 45 segundos, se avisa.
+async function ftText(img,id){const b=new URL("lector/",location.href).href;let no,rel;const falla=new Promise((_,r)=>no=r),paso=()=>{clearTimeout(rel);rel=setTimeout(()=>no(new Error("red")),45e3)};falla.catch(()=>{});paso();
+ try{return await Promise.race([falla,(async()=>{await ftLib();const w=await Tesseract.createWorker("spa",1,{workerPath:b+"worker.min.js",corePath:b+"tesseract-core-simd-lstm.wasm.js",langPath:b,workerBlobURL:false,cacheMethod:"none",errorHandler:()=>no(new Error("red")),
+   logger:m=>{if(FT.on!==id)return;paso();if(m.status==="recognizing text"){FT.p=Math.round(m.progress*100);const e=$("#ftp");if(e)e.textContent=ftMsg()}}});
+  if(FT.on!==id){w.terminate();throw new Error("fin")}FT.w=w;await w.setParameters({tessedit_pageseg_mode:"6"});return(await w.recognize(img,{rotateAuto:true})).data.text})()])}
+ finally{clearTimeout(rel);if(FT.on===id&&FT.w){FT.w.terminate();FT.w=null}}}
+const ftMsg=()=>FT.p?f("Leyendo la factura… {0}%",FT.p):t("Preparando el lector… La primera vez descarga unos 6 MB.");
+function ftStop(){FT.on=0;FT.p=0;if(FT.w)FT.w.terminate();FT.w=null}
+async function ftRead(fl){const id=Date.now();FT.on=id;FT.p=0;VZ.m="";VZ.un=null;R();let x=null,er="";
+ try{x=ftParse(await ftText(await ftImg(fl),id))}catch(e){er=e&&e.message==="red"?"No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"No pude leer esa foto. Prueba con otra más nítida o escribe el gasto."}
+ if(FT.on!==id)return;ftStop();voSync();
+ if(x&&!x.a&&!x.d)er="No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.";
+ if(er)voMsg(0,t(er));else{const v=voParse(x.n);F.t="out";F.e=null;F.a=x.a?String(x.a):"";if(x.d)F.d=x.d;if(x.n)F.n=x.n;if(v.t==="out"&&v.c){F.c=v.c;F.s=v.s;F.g=v.g;F.dt=""}
+  const ya=[x.a?m$(x.a):"",x.d?goDf(dOf(x.d)):"",esc(x.n)].filter(Boolean).join(" · ").replace(/\.$/,"");
+  voMsg(x.a&&x.ok?1:0,f("Leí: {0}.",ya)+" "+t(!x.a?"No encontré el total: escríbelo.":!x.ok?"El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"Compara el monto con la factura, elige la categoría y toca Guardar movimiento."));gc("/evento/foto-factura",1)}
+ if(T==="reg")R()}
+function ftBox(){if(F.e||F.t!=="out")return"";return FT.on?`<p class="okt" role="status" id="ftp">${ftMsg()}</p><button type="button" class="sec" data-a="ftx" style="margin:0 0 14px">${t("Cancelar")}</button>`
+ :`<div class="avb" style="margin:0 0 4px"><button type="button" class="sec" data-a="ftc">📷 ${t("Foto de factura")}</button><button type="button" class="sec" data-a="ftg">🖼️ ${t("Elegir imagen")}</button></div><p class="mut" style="margin:4px 0 14px"><small>${t("La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.")}</small></p>`}
+Object.assign(D.en,{"Leyendo la factura… {0}%":"Reading the receipt… {0}%","Preparando el lector… La primera vez descarga unos 6 MB.":"Getting the reader ready… The first time it downloads about 6 MB.","No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"The reader could not be downloaded. Connect to the internet and try again.","No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.":"I couldn’t read that photo. Try a sharper one or type the expense.","Leí: {0}.":"I read: {0}.","No encontré el total: escríbelo.":"I couldn’t find the total: type it in.","El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"The total doesn’t match the other numbers on the receipt. Check it before saving.","Compara el monto con la factura, elige la categoría y toca Guardar movimiento.":"Check the amount against the receipt, choose the category and tap Save entry.","Foto de factura":"Receipt photo","Elegir imagen":"Choose image","La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.":"The photo is read on your phone: it is not sent or saved. Works best with printed text and good light."});
+Object.assign(D.pt,{"Leyendo la factura… {0}%":"Lendo a nota… {0}%","Preparando el lector… La primera vez descarga unos 6 MB.":"Preparando o leitor… Na primeira vez ele baixa cerca de 6 MB.","No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"Não foi possível baixar o leitor. Conecte-se à internet e tente de novo.","No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.":"Não consegui ler essa foto. Tente outra mais nítida ou digite o gasto.","Leí: {0}.":"Li: {0}.","No encontré el total: escríbelo.":"Não encontrei o total: digite-o.","El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"O total não bate com os outros números da nota. Confira antes de salvar.","Compara el monto con la factura, elige la categoría y toca Guardar movimiento.":"Compare o valor com a nota, escolha a categoria e toque em salvar.","Foto de factura":"Foto da nota","Elegir imagen":"Escolher imagem","La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.":"A foto é lida no seu telefone: não é enviada nem salva. Funciona melhor com texto impresso e boa luz."});
+
 // ===== Tendencias: últimos 6 meses hasta el mes que se ve en Resumen =====
 // "t" todas las categorías, con barras por color; "g" gastos = todo lo que sale menos ahorro (Fondo, Inversión, Liquidez); "a" ahorro; "i" ingresos; "c:id" una categoría.
 const TN={c:"t",m:"",u:0},TNA=["fondo","inv","liq"];
@@ -1084,7 +1142,7 @@ async function lkOpen(raw){await VP;const v=vRead(),k=await dkey(raw),r=JSON.par
  try{localStorage.removeItem(KEY)}catch(e){}
  if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;boot();setTimeout(avEval,0)}
 // Al bloquear se borra de la memoria todo lo que tenga datos de la persona.
-function lkClear(){const l=S.lang,h=S.th;voStop();S=fresh();S.lang=l;S.th=h;PRO=TODO_GRATIS;LM=0;OP={};CL={o:0,t:"",e:""};T="res";M=td().slice(0,7);F={t:"out",c:"fijos",s:"",d:"",a:"",n:""};
+function lkClear(){const l=S.lang,h=S.th;voStop();ftStop();S=fresh();S.lang=l;S.th=h;PRO=TODO_GRATIS;LM=0;OP={};CL={o:0,t:"",e:""};T="res";M=td().slice(0,7);F={t:"out",c:"fijos",s:"",d:"",a:"",n:""};
  tsOff();CU=XU=XF=BR=BU=BE=null;BM=0;XM=LMN=GOX=DBX=SGM="";NOTE=RS=0;Object.assign(VZ,{t:"",m:"",ok:0,d:"",pt:"",un:null});Object.assign(H,{q:"",t:"",m:"",c:"",n:HN});Object.assign(TN,{c:"t",m:"",u:0})}
 function lkLock(){if(!DK||LOCKED)return;LOCKED=1;DK=null;lkClear();LS={st:"in"};lkR();scrollTo(0,0)}
 async function lkOn(q){const k=await dkey(q.raw),id=b64(rnd(9)),iv=rnd(12),x=JSON.stringify(S),ct=b64(await aes(k,iv,te8(x)));
@@ -1203,7 +1261,7 @@ function insBox(home){if(isApp()||(home&&S.insX&&!IQ))return"";
  <button class="pri" data-a="inst">${t(BIP?"Instalar app":INS?"Ocultar pasos":"Instalar app")}</button>${INS&&!BIP?`<ol>${insSteps().map(s=>`<li>${s}</li>`).join("")}</ol>`:""}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(navigator.vibrate)navigator.vibrate(6);if(a!=="rst")RS=0;if(a!=="tsa"&&!DU.length)tsOff();
- if(a==="tab"){T=v;CU=null;LMN="";BM=0;GOX="";GOM=0;DBX="";DBM=0;voStop();VZ.t="";VZ.m="";VZ.un=null;VZ.d="";VZ.pt="";scrollTo(0,0)}
+ if(a==="tab"){T=v;CU=null;LMN="";BM=0;GOX="";GOM=0;DBX="";DBM=0;voStop();ftStop();VZ.t="";VZ.m="";VZ.un=null;VZ.d="";VZ.pt="";scrollTo(0,0)}
  else if(a==="tsa"){const fn=TS.f;if(!fn)return;voSync();tsOff();if(fn())return}
  else if(a==="cuu"){curUndo();tsOff()}
  else if(a==="hid"){S.hid=S.hid?0:1;gc("/evento/montos-"+(S.hid?"esconder":"mostrar"),1)}
@@ -1216,7 +1274,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   if(!x&&!DOK&&dupOf(o)){toast(t("Ya tienes un movimiento igual, con la misma fecha, monto y categoría."),"Guardar igual",()=>{const b=$('[data-a="add"]');if(b){DOK=1;try{b.click()}finally{DOK=0}}return 1});return}
   if(x)Object.assign(x,o);else{const id=Date.now(),rp=$("#rp")?$("#rp").value:"";S.tx.push({id,...o});if(F.avp)avPaid(F.avp);if(RCF[rp]){const c={id:"r"+id,...o,f:rp};c.nx=rcNext(c,o.d);S.rec.push(c);S.tx[S.tx.length-1].r=c.id;rcRun();gc("/evento/repetir-"+rp,1)}}F.rp="";VZ.t="";VZ.m="";VZ.un=null;VZ.d="";if(VZ.pt){F.t=VZ.pt;VZ.pt=""}F.g="";LMN=o.t==="out"&&lmLev(o.c)>l0?o.c:"";F.avp="";if(F.e&&F.bk)T="his";F.bk=0;F.e=null;F.a="";F.n="";F.dt=""}
  else if(a==="del"){voSync();txDel(v);if(String(F.e)===v){F.e=null;F.a="";F.n="";F.dt=""}}
- else if(a==="ed"){const x=S.tx.find(y=>String(y.id)===v);if(!x)return;VZ.t="";VZ.m="";VZ.un=null;VZ.d="";VZ.pt="";F={t:x.t,ac:x.ac||"",ic:x.ic||"",c:x.c||F.c,s:x.s||"",dt:x.dt||"",g:x.g||"",d:x.d,a:String(r2(x.a)),n:x.n||"",e:x.id,cv:F.cv,bk:T==="his"?1:0};T="reg";M=x.d.slice(0,7);scrollTo(0,0)}
+ else if(a==="ed"){const x=S.tx.find(y=>String(y.id)===v);if(!x)return;ftStop();VZ.t="";VZ.m="";VZ.un=null;VZ.d="";VZ.pt="";F={t:x.t,ac:x.ac||"",ic:x.ic||"",c:x.c||F.c,s:x.s||"",dt:x.dt||"",g:x.g||"",d:x.d,a:String(r2(x.a)),n:x.n||"",e:x.id,cv:F.cv,bk:T==="his"?1:0};T="reg";M=x.d.slice(0,7);scrollTo(0,0)}
  else if(a==="cx"){if(F.bk)T="his";F={t:F.t,ac:F.ac,ic:F.ic,c:F.c,s:"",dt:"",d:"",a:"",n:"",cv:F.cv}}
  else if(a==="hit"){H.t=v;H.n=HN}
  else if(a==="him"){H.n+=HN}
@@ -1288,6 +1346,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="dbo"){S.dbo=v==="b"?"b":"a"}
  else if(a==="dbe"){S.dbe=+v||0}
  else if(a==="vom"){voMic();return}
+ else if(a==="ftc"||a==="ftg"){ftPick(a==="ftc");return}
+ else if(a==="ftx"){voSync();ftStop()}
  else if(a==="vod"){voUndo()}
  else if(a==="vou"){voUse($("#voq").value);return}
  else if(a==="rcx"){S.rec=S.rec.filter(x=>x.id!==v)}
