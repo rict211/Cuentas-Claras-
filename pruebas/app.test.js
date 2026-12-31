@@ -112,6 +112,29 @@ prueba("el dictado elige la cuenta que se nombra", async p => {
   await p.fill("#voq", "cuenta bancaria guardar cambio"); await p.click("[data-a=vou]");
   assert.deepEqual(await p.evaluate(() => S.tx.map(x => [x.ac, x.a, x.n])), [["ban", 20000, "Almuerzo"]]); assert.match(await p.locator("#app").innerText(), /Guardado: .*Cuenta bancaria/);
 });
+prueba("el dictado cambia la moneda principal", async p => {
+  const casos = [ // con USD y teléfono en es-CO
+    ["cambiar moneda a euros", "EUR"], ["Cambiar la moneda de USD a pesos colombianos.", "COP"], ["cambia de dólares a pesos mexicanos", "MXN"], ["cambiar moneda a pesos", "COP"],
+    ["cambiar dólares a soles", "PEN"], ["poner la moneda en reales por favor", "BRL"], ["cámbiame todo a libras esterlinas", "GBP"], ["cambiar a dólares canadienses", "CAD"], ["cambiar moneda a dólares", "USD"],
+    ["quiero cambiar la moneda a bolivianos", "BOB"], ["cambiar moneda a euros guardar cambio", "EUR"], ["change currency to Chilean pesos", "CLP"], ["mudar moeda para reais", "BRL"], ["cambiar a euros en vez de dólares", "EUR"],
+    ["cambiar la configuración de USD a otra moneda", "op"], ["cambiar moneda", "op"], ["cambiar moneda a yenes", "no"], ["cambiar moneda a pesos uruguayos", "no"],
+    ...["cambiar 20 dólares a pesos", "cambio de moneda 50 mil", "almuerzo 20 dólares", "compré dólares", "euros", "cambiar la llanta 80 mil", "cambio de aceite 90 mil", "almuerzo 20 mil guardar cambio", "guardar cambio", "cambio de dólares a pesos 300 mil", "pasé 50 mil a la cuenta de ahorros", "cuenta bancaria", "cambiar moneda a veinte euros"].map(q => [q, null]),
+  ];
+  const r = await p.evaluate(c => { S.cur = "USD"; return c.map(([q]) => { const x = voCur(q); return [q, x && (x.to || (x.op ? "op" : "no"))]; }); }, casos);
+  assert.deepEqual(r, casos);
+  // Convierte lo guardado y lo que está escrito en el monto, y se puede deshacer.
+  const di = async q => { await p.fill("#voq", q); await p.click("[data-a=vou]"); }, est = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem("mp_v1")); return [d.cur, d.tx[0].a]; });
+  await p.evaluate(() => { S.rt.r.COP = 4000; S.rt.r.EUR = .9; R(); });
+  await anotar(p, "10", "Café"); await p.fill("#ra", "5"); await di("cambiar moneda a pesos colombianos");
+  assert.deepEqual(await est(), ["COP", 40000]); assert.equal(await p.inputValue("#ra"), "20000"); assert.match(await p.locator("#app").innerText(), /Convertí tus montos de USD a COP/);
+  await p.click("[data-a=vod]"); assert.deepEqual(await est(), ["USD", 10]); assert.equal(await p.inputValue("#ra"), "5"); assert.match(await p.locator("#app").innerText(), /sigue siendo USD/);
+  // Si falta la moneda, pregunta; se responde hablando o tocando.
+  await di("cambiar la configuración de USD a otra moneda"); assert.equal(await p.locator("[data-a=voc]").count(), 10); await di("euros"); assert.deepEqual(await est(), ["EUR", 9]);
+  await di("cambiar moneda"); await p.click("[data-a=voc][data-v=USD]"); assert.deepEqual(await est(), ["USD", 10]);
+  // «Pesos» sin país conocido: pregunta cuáles.
+  await p.evaluate(() => Object.defineProperty(navigator, "languages", { value: ["es-419"] })); await di("cambiar moneda a pesos"); assert.equal(await p.locator("[data-a=voc]").count(), 4);
+  await di("colombianos"); assert.deepEqual(await est(), ["COP", 40000]);
+});
 prueba("bloquea con PIN, cifra lo guardado y vuelve a abrir", async p => {
   await anotar(p, "4321", "Secreto"); await p.evaluate(() => lkDo("pin"));
   await p.fill("#lki", "482915"); await p.fill("#lkj", "482915"); if (await p.locator("#lkj").count()) await p.click("#lkgo").catch(() => {});
