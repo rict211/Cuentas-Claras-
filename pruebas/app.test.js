@@ -357,6 +357,11 @@ prueba("tema rosa con dorado", async p => {
   await p.click("[data-a=tab][data-v=aju]"); await p.setViewportSize({ width: 320, height: 800 });
   assert.equal(await p.evaluate(() => [...document.querySelectorAll(".tha .seg button")].every(b => b.scrollWidth <= b.clientWidth)), true, "los nombres caben en teléfonos angostos");
 });
+prueba("la tarjeta del Resumen no se monta sobre el menú de abajo", async p => {
+  await p.click("[data-a=tab][data-v=res]");
+  const tapado = await p.evaluate(() => { const m = document.querySelector("#tabs").getBoundingClientRect(), b = document.querySelector(".hbg"); document.querySelector(".hero").style.marginTop = "1500px"; scrollBy(0, b.getBoundingClientRect().top - m.top - 8); const r = b.querySelector(".big").getBoundingClientRect(); return !document.elementFromPoint(r.left + 20, r.top + r.height / 2).closest("#tabs"); });
+  assert.equal(tapado, false);
+});
 prueba("los montos grandes no se cortan en teléfonos angostos", async (p, c) => {
   for (const [w, inc] of [[412, 2400000], [360, 2400000], [360, 98765432], [320, 98765432]]) {
     await p.setViewportSize({ width: w, height: 800 });
