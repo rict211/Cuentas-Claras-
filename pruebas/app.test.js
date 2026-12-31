@@ -126,6 +126,39 @@ prueba("no se abre dentro de otra página", async (p, c, malos) => {
   await f.locator("a", { hasText: "Abrir Mis Cuentas Claras" }).waitFor(); assert.equal(await f.locator("#tabs button").count(), 0);
   assert.equal(malos.length, 1); malos.length = 0;
 }, { armar: false });
+// Facturas inventadas, hechas para estas pruebas.
+const factura = async (p, n, boton = "ftg") => { const [e] = await Promise.all([p.waitForEvent("filechooser"), p.click(`[data-a=${boton}]`)]); await e.setFiles(typeof n === "string" ? path.join(__dirname, "facturas", n) : n); };
+const leida = p => p.locator("#app [role=status]").filter({ hasText: /Leí:|No pude|No se pudo/ }).innerText({ timeout: 40000 });
+prueba("lee la foto de una factura sin enviarla y no guarda sola", async p => {
+  const fuera = []; p.on("request", r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.hostname !== "localhost" && !/goatcounter/.test(u.hostname) || r.method() !== "GET") fuera.push(r.url()); });
+  await p.evaluate(() => { S.cur = "MXN"; R(); });
+  await factura(p, "factura-sombra.jpg", "ftc"); assert.match(await leida(p), /Leí: .*312/);
+  assert.deepEqual(await p.evaluate(() => [$("#ra").value, $("#rd").value, $("#rn").value, $("#rc").value]), ["312.5", "2026-12-15", "FARMACIA SAN MIGUEL", "fijos"]);
+  assert.equal(await cuantos(p), 0); assert.deepEqual(fuera, []);
+  await p.click("[data-a=add]"); assert.deepEqual(await p.evaluate(() => S.tx.map(x => x.a)), [312.5]);
+});
+prueba("cancelar la lectura no cambia el formulario y un archivo dañado avisa", async p => {
+  await p.fill("#ra", "777"); await factura(p, "factura-nitida.jpg"); await p.click("[data-a=ftx]");
+  await p.waitForTimeout(1500); assert.equal(await p.inputValue("#ra"), "777"); assert.equal(await p.locator("#ftp").count(), 0);
+  await factura(p, { name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("nada") });
+  assert.match(await leida(p), /No pude leer/); assert.equal(await p.inputValue("#ra"), "777");
+});
+prueba("saca el total, la fecha y el comercio del texto de una factura", async p => {
+  const lee = (q, l = "es") => p.evaluate(([q, l]) => { S.lang = l; const r = ftParse(q, new Date(2026, 11, 31)); S.lang = "es"; return [r.a, r.d, r.n, r.ok]; }, [q, l]);
+  assert.deepEqual(await lee("TIENDA EL SOL\nVencimiento Timbrado: 31/12/2030\nFecha de emisión: 08/11/2026\nSUBTOTAL 45.900\nIVA 2.850\nTOTAL A PAGAR $ 48.750\nEFECTIVO 50.000\nCAMBIO 1.250"), [48750, "2026-11-08", "TIENDA EL SOL", 1]);
+  assert.deepEqual(await lee("TIENDA EL SOL\nSUBTOTAL 45.900\nIVA 2.850\nTOTAL $ 438.750\nEFECTIVO 50.000\nCAMBIO 1.250"), [438750, "", "TIENDA EL SOL", 0]);
+  assert.deepEqual(await lee("CORNER MARKET\n12/09/2026\nTOTAL 1,227.36", "en"), [1227.36, "2026-12-09", "CORNER MARKET", 1]);
+  assert.deepEqual(await lee("Acme Servicios S.A.\n5 DIC 2026\nIVA 10% TOTAL\nTotal 7.105,00"), [7105, "2026-12-05", "Acme Servicios S.A.", 1]);
+  assert.equal((await lee("EL SOL MARKET\nSUBTOTAL 25.68\nTAX 1.68\nTOTAL 27.30"))[3], 0);
+  assert.deepEqual(await lee("31/02/2026\nhola"), [0, "", "", 1]);
+  assert.equal(await p.evaluate(() => { const k = Object.keys(D.en).filter(x => /factura|foto|lector/i.test(x)); return k.every(x => D.pt[x]); }), true);
+});
+prueba("lee facturas sin internet después del primer uso", async (p, c) => {
+  await conCopia(p); await p.evaluate(() => { S.done = 1; S.cur = "COP"; S.inc = 2000000; save(); T = "reg"; R(); });
+  await factura(p, "factura-nitida.jpg"); assert.match(await leida(p), /48\D?750/);
+  await c.setOffline(true); await p.reload(); await p.evaluate(() => { T = "reg"; R(); });
+  await factura(p, "factura-nitida.jpg"); assert.match(await leida(p), /48\D?750/);
+}, { sw: "allow", armar: false });
 const conCopia = async p => { await p.goto(URL_); await p.waitForFunction(() => !!navigator.serviceWorker.controller); };
 prueba("sin internet abre, guarda un gasto y lo conserva", async (p, c) => {
   await conCopia(p); await c.setOffline(true); await p.reload(); await p.locator("#app button").first().waitFor();
