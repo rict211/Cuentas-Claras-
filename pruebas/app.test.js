@@ -10,6 +10,7 @@ before(async () => {
     if (colgada) return; // conectado pero sin datos: la red no responde ni falla
     let u = new URL(q.url, "http://x").pathname; if (u === "/") u = "/index.html";
     if (u === "/marco") { r.writeHead(200, { "content-type": TIPOS[".html"] }); return r.end('<iframe src="/" width="400" height="600"></iframe>'); }
+    if (u === "/otra-app") { r.writeHead(200, { "content-type": TIPOS[".html"] }); return r.end("<p>Otra app</p>"); }
     const f = path.normalize(path.join(RAIZ, u));
     if (!f.startsWith(RAIZ + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { "content-type": TIPOS[path.extname(f)] || "application/octet-stream" }); r.end(u === "/sw.js" && swNuevo ? fs.readFileSync(f, "utf8").replace(/const VERSION = "[^"]*"/, `const VERSION = "${swNuevo}"`) : fs.readFileSync(f));
@@ -171,7 +172,7 @@ prueba("convierte un gasto dictado en otra moneda", async p => {
 prueba("ajustes por voz: el micrófono de abajo dicta desde cualquier pantalla", async (p, c) => {
   // Un micrófono de mentira que entrega la frase de window.DICE.
   await c.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { window.OYE = this; } abort() { } }; });
-  await p.reload(); const b = p.locator("#mic button"), oir = q => p.evaluate(q => { const r = [[{ transcript: q }]]; OYE.onresult({ results: r }); }, q), txt = () => p.locator("#app").innerText();
+  await p.reload(); const b = p.locator("#mic [data-a=mic]"), oir = q => p.evaluate(q => { const r = [[{ transcript: q }]]; OYE.onresult({ results: r }); }, q), txt = () => p.locator("#app").innerText();
   for (const x of ["res", "his", "met", "reg", "div", "aju"]) {
     await p.click(`[data-a=tab][data-v=${x}]`); assert.ok(await b.isVisible(), x);
     const [m, t] = [await b.boundingBox(), await p.locator("#tabs").boundingBox()]; assert.ok(m.y + m.height <= t.y, "no tapa el menú");
@@ -282,5 +283,57 @@ prueba("la app instalada se actualiza sola a la versión nueva", async p => {
     await p.locator("#app button").first().waitFor();
   } finally { swNuevo = ""; }
 }, { sw: "allow", armar: false });
+// Imita el menú Compartir de Android: envía el formulario del manifiesto desde una página sin reglas propias.
+const compartir = async (p, texto, foto) => {
+  await p.goto(URL_ + "/otra-app"); const b = foto && fs.readFileSync(path.join(__dirname, "facturas", foto)).toString("base64");
+  await Promise.all([p.waitForURL(u => !/otra-app|compartido/.test(u.href)), p.evaluate(([q, b]) => {
+    const f = document.createElement("form"); f.method = "post"; f.enctype = "multipart/form-data"; f.action = "/compartir";
+    const i = document.createElement("input"); i.name = "texto"; i.value = q; f.append(i);
+    if (b) { const g = document.createElement("input"), d = new DataTransfer(); g.type = "file"; g.name = "fotos"; d.items.add(new File([Uint8Array.from(atob(b), x => x.charCodeAt(0))], "a.jpg", { type: "image/jpeg" })); g.files = d.files; f.append(g); }
+    document.body.append(f); f.submit();
+  }, [texto, b])]);
+};
+const armada = async p => { await conCopia(p); await p.evaluate(() => { S.done = 1; S.cur = "COP"; S.inc = 2000000; save(); }); };
+const copias = p => p.evaluate(async () => (await caches.keys()).includes("cc-compartir"));
+prueba("recibe texto compartido, llena el gasto y no obedece órdenes del texto", async p => {
+  await armada(p); await compartir(p, "Banco: Compraste $45.900,00 en EXITO CALLE 80 con tu T.Deb *1234, el 30/12/2026. Saldo $900.000. Dudas 018000931987");
+  await p.waitForSelector("#ra"); await p.waitForFunction(() => $("#ra").value);
+  assert.deepEqual(await p.evaluate(() => [$("#ra").value, $("#rd").value, $("#rn").value]), ["45900", "2026-12-30", "EXITO CALLE 80"]);
+  assert.equal(await cuantos(p), 0); assert.equal(await copias(p), false);
+  await compartir(p, "tema oscuro"); await p.waitForFunction(() => VZ.m); assert.equal(await p.evaluate(() => S.th), "");
+  await compartir(p, "almuerzo 20 mil guardar cambio"); await p.waitForFunction(() => VZ.m); assert.equal(await cuantos(p), 0); assert.equal(await p.inputValue("#ra"), "20000");
+}, { sw: "allow", armar: false });
+prueba("recibe una foto compartida y con PIN espera a desbloquear", async p => {
+  await armada(p); await compartir(p, "", "factura-nitida.jpg"); assert.match(await leida(p), /48\D?750/); assert.equal(await copias(p), false);
+  await p.evaluate(() => lkDo("pin")); await p.fill("#lki", "482915"); await p.fill("#lkj", "482915"); if (await p.locator("#lkj").count()) await p.click("#lkgo").catch(() => {});
+  await p.waitForSelector("#lkc"); await p.check("#lkk"); await p.click("#lkgo"); await p.waitForFunction(() => DK && !LS);
+  await p.goto(URL_ + "/otra-app"); await p.evaluate(() => { const f = document.createElement("form"); f.method = "post"; f.enctype = "multipart/form-data"; f.action = "/compartir"; f.innerHTML = '<input name="texto" value="taxi 15 mil">'; document.body.append(f); f.submit(); });
+  await p.waitForSelector("#lki"); assert.equal(await copias(p), true); assert.equal(await p.locator("#ra").count(), 0);
+  await p.fill("#lki", "482915"); await p.waitForFunction(() => $("#ra") && $("#ra").value === "15000"); assert.equal(await copias(p), false);
+}, { sw: "allow", armar: false });
+prueba("entiende mensajes de bancos y no confunde saldos ni teléfonos", async p => {
+  const lee = q => p.evaluate(q => { const r = shMsg(q); return [r.t, r.a, r.n]; }, q);
+  for (const [q, r] of [
+    ["Recibiste $1.250.000 de ANA GOMEZ en tu cuenta *9911. Llama al 6013430000", ["in", 1250000, "ANA GOMEZ"]],
+    ["Saldo disponible: $300.000. Pago por $12.500 a TIENDA D1", ["out", 12500, "TIENDA D1"]],
+    ["Transferiste $ 50.000 a Luis Perez desde tu cuenta 1234567890", ["out", 50000, "Luis Perez"]],
+    ["Tu clave es 884213, no la compartas con nadie. Línea 018000912345", ["out", 0, ""]],
+  ]) assert.deepEqual(await lee(q), r, q);
+  await p.fill("#voq", "Compraste $45.900 en EXITO con tu tarjeta *1234. Dudas llama al 018000931987"); await p.click("[data-a=vou]");
+  assert.equal(await p.inputValue("#ra"), "45900");
+  assert.equal(await p.evaluate(() => { shUse('Compra $900 en <img src=x onerror="window.MAL=1">X'); shUse('Compra $900 en X<img src=x onerror="window.MAL=1">'); return $("#app").querySelectorAll("img").length; }), 0);
+});
+prueba("el botón de cámara ofrece foto, imagen, pegar y escribir desde cualquier pantalla", async (p, c) => {
+  await c.grantPermissions(["clipboard-read", "clipboard-write"]);
+  for (const x of ["res", "his", "met", "reg", "div", "aju"]) {
+    await p.click(`[data-a=tab][data-v=${x}]`); await p.click("#mic .mas"); assert.equal(await p.locator("#mnu button").count(), 4, x);
+    for (const b of await p.locator("#mnu button").all()) { const m = await b.boundingBox(); assert.ok(m.x >= 0 && m.y >= 0 && m.height >= 44); }
+    await p.keyboard.press("Escape"); assert.equal(await p.locator("#mnu").count(), 0);
+  }
+  await p.click("[data-a=tab][data-v=res]"); await p.click("#mic .mas"); await p.evaluate(() => navigator.clipboard.writeText("Pagaste $8.000 en PANADERIA SOL")); await p.click("[data-a=pgt]");
+  await p.waitForFunction(() => $("#ra") && $("#ra").value === "8000"); assert.equal(await p.locator("#mnu").count(), 0); assert.equal(await cuantos(p), 0);
+  await p.click("[data-a=tab][data-v=met]"); await p.click("#mic .mas"); await p.click("[data-a=esf]"); assert.equal(await p.evaluate(() => document.activeElement.id), "voq");
+  await p.click("[data-a=tab][data-v=his]"); await p.click("#mic .mas"); await factura(p, "factura-nitida.jpg"); assert.match(await leida(p), /48\D?750/);
+});
 for (const f of ["inicio", "descargar", "privacidad", "roadmap"])
   prueba(`${f}.html abre sin que sus reglas bloqueen nada`, async p => { await p.goto(`${URL_}/${f}.html`); assert.ok((await p.locator("body").innerText()).length > 100); }, { armar: false });

@@ -581,7 +581,7 @@ addEventListener("mousedown",()=>{PD=1},true);
 addEventListener("mouseup",()=>{PD=0;setTimeout(rFlush,50)},true);
 addEventListener("click",rFlush);
 function R(){RP=0;if(LS||LOCKED){if(!$("#lkb"))lkR();return}$("#tabs").style.display="";document.documentElement.lang=S.lang;if(T!==GT){GT=T;if(GT!=="res"||gcInit)gc("/pantalla/"+({res:"resumen",reg:"registrar",met:"progreso",div:"divisas",aju:"ajustes",his:"historial",plan:"planes"}[T]||T),1)}const V={res:vRes,reg:vReg,met:vMet,div:vDiv,aju:vAju,his:vHis,plan:vPlan};$("#app").innerHTML=V[T]()+(CL.o?calc():"");
- $("#mic").innerHTML=S.done&&!CL.o?micB():"";
+ micR();
  $("#tabs").innerHTML=[["res","◔","Resumen"],["his","☰","Historial"],["met","◎","Progreso"],["reg","＋","Registrar"],["div","⇄","Divisas"],["aju","⚙","Ajustes"]].map(([k,i,n])=>`<button data-a="tab" data-v="${k}" class="${k===T?"on ":""}${k==="reg"?"fab":""}"><span>${i}</span>${t(n)}</button>`).join("");
  if(T==="div"){cvr();tvMount();autoLive()}
  if(T==="plan"&&!PRO&&BTC.addr&&BTC.wa){btcPrice();btcQR()}}
@@ -1067,18 +1067,67 @@ async function ftText(img,id){const b=new URL("lector/",location.href).href;let 
  finally{clearTimeout(rel);if(FT.on===id&&FT.w){FT.w.terminate();FT.w=null}}}
 const ftMsg=()=>FT.p?f("Leyendo la factura… {0}%",FT.p):t("Preparando el lector… La primera vez descarga unos 6 MB.");
 function ftStop(){FT.on=0;FT.p=0;if(FT.w)FT.w.terminate();FT.w=null}
-async function ftRead(fl){const id=Date.now();FT.on=id;FT.p=0;VZ.m="";VZ.un=null;VZ.op=null;R();let x=null,er="";
- try{x=ftParse(await ftText(await ftImg(fl),id))}catch(e){er=e&&e.message==="red"?"No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"No pude leer esa foto. Prueba con otra más nítida o escribe el gasto."}
+async function ftRead(fl){const id=Date.now();if(T!=="reg"){T="reg";CU=null;scrollTo(0,0)}if(F.e||F.t!=="out"){F.e=null;F.bk=0;F.t="out";F.a="";F.n=""}FT.on=id;FT.p=0;VZ.m="";VZ.un=null;VZ.op=null;R();let x=null,er="",pm=0;
+ try{const q=await ftText(await ftImg(fl),id);x=ftParse(q);if(!x.a){const y=shMsg(q);if(y.a&&!y.fx){x.a=y.a;x.n=y.n||x.n;pm=1}}}catch(e){er=e&&e.message==="red"?"No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"No pude leer esa foto. Prueba con otra más nítida o escribe el gasto."}
  if(FT.on!==id)return;ftStop();voSync();
  if(x&&!x.a&&!x.d)er="No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.";
  if(er)voMsg(0,t(er));else{const v=voParse(x.n);F.t="out";F.e=null;F.a=x.a?String(x.a):"";if(x.d)F.d=x.d;if(x.n)F.n=x.n;if(v.t==="out"&&v.c){F.c=v.c;F.s=v.s;F.g=v.g;F.dt=""}
   const ya=[x.a?m$(x.a):"",x.d?goDf(dOf(x.d)):"",esc(x.n)].filter(Boolean).join(" · ").replace(/\.$/,"");
-  voMsg(x.a&&x.ok?1:0,f("Leí: {0}.",ya)+" "+t(!x.a?"No encontré el total: escríbelo.":!x.ok?"El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"Compara el monto con la factura, elige la categoría y toca Guardar movimiento."));gc("/evento/foto-factura",1)}
+  voMsg(x.a&&x.ok&&!pm?1:0,f("Leí: {0}.",ya)+" "+t(!x.a?"No encontré el total: escríbelo.":pm?"No vi un total: usé el primer monto que encontré. Compáralo con la imagen antes de guardar.":!x.ok?"El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"Compara el monto con la factura, elige la categoría y toca Guardar movimiento."));gc("/evento/foto-factura",1)}
  if(T==="reg")R()}
 function ftBox(){if(F.e||F.t!=="out")return"";return FT.on?`<p class="okt" role="status" id="ftp">${ftMsg()}</p><button type="button" class="sec" data-a="ftx" style="margin:0 0 14px">${t("Cancelar")}</button>`
  :`<div class="avb" style="margin:0 0 4px"><button type="button" class="sec" data-a="ftc">📷 ${t("Foto de factura")}</button><button type="button" class="sec" data-a="ftg">🖼️ ${t("Elegir imagen")}</button></div><p class="mut" style="margin:4px 0 14px"><small>${t("La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.")}</small></p>`}
 Object.assign(D.en,{"Leyendo la factura… {0}%":"Reading the receipt… {0}%","Preparando el lector… La primera vez descarga unos 6 MB.":"Getting the reader ready… The first time it downloads about 6 MB.","No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"The reader could not be downloaded. Connect to the internet and try again.","No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.":"I couldn’t read that photo. Try a sharper one or type the expense.","Leí: {0}.":"I read: {0}.","No encontré el total: escríbelo.":"I couldn’t find the total: type it in.","El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"The total doesn’t match the other numbers on the receipt. Check it before saving.","Compara el monto con la factura, elige la categoría y toca Guardar movimiento.":"Check the amount against the receipt, choose the category and tap Save entry.","Foto de factura":"Receipt photo","Elegir imagen":"Choose image","La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.":"The photo is read on your phone: it is not sent or saved. Works best with printed text and good light."});
 Object.assign(D.pt,{"Leyendo la factura… {0}%":"Lendo a nota… {0}%","Preparando el lector… La primera vez descarga unos 6 MB.":"Preparando o leitor… Na primeira vez ele baixa cerca de 6 MB.","No se pudo descargar el lector. Conéctate a internet e inténtalo otra vez.":"Não foi possível baixar o leitor. Conecte-se à internet e tente de novo.","No pude leer esa foto. Prueba con otra más nítida o escribe el gasto.":"Não consegui ler essa foto. Tente outra mais nítida ou digite o gasto.","Leí: {0}.":"Li: {0}.","No encontré el total: escríbelo.":"Não encontrei o total: digite-o.","El total no cuadra con los otros números de la factura. Compáralo antes de guardar.":"O total não bate com os outros números da nota. Confira antes de salvar.","Compara el monto con la factura, elige la categoría y toca Guardar movimiento.":"Compare o valor com a nota, escolha a categoria e toque em salvar.","Foto de factura":"Foto da nota","Elegir imagen":"Escolher imagem","La foto se lee en tu teléfono: no se envía ni se guarda. Funciona mejor con letra impresa y buena luz.":"A foto é lida no seu telefone: não é enviada nem salva. Funciona melhor com texto impresso e boa luz."});
+
+// ===== Captura universal: texto e imágenes que llegan de otras apps, y el botón de cámara de abajo =====
+// Lo que llega lo escribió otra app o persona: solo llena el formulario. Nunca guarda ni cambia ajustes, aunque el texto lo pida.
+const SHC="cc-compartir";let SHQ=new URLSearchParams(location.search).has("compartido")?1:0,SHB=0,MN=0;
+const SHk="USD|COP|EUR|GBP|MXN|PEN|BRL|CLP|ARS|CAD|BOB",SHs={"€":"EUR","£":"GBP","R$":"BRL","S/":"PEN","S/.":"PEN","US$":"USD","U$S":"USD",pesos:"",euros:"EUR",soles:"PEN",reais:"BRL"};
+// Primer monto con signo o nombre de moneda, sin contar saldos, cupos ni comisiones. Así no confunde teléfonos ni números de cuenta.
+function shAm(q){const R=new RegExp("(US\\$|U\\$S|R\\$|S\\/\\.?|\\$|€|£|\\b(?:"+SHk+")\\b)\\s*(\\d[\\d.,]*)|(?<![\\d.,*])(\\d[\\d.,]*)\\s*(€|£|(?:"+SHk+"|pesos|euros|soles|reais)\\b)","g");
+ for(const m of q.matchAll(R)){if(/(saldo|disponible|disponivel|cupo|balance|available|l[ií]mite?|comisi[oó]n|costo|tarifa|fee|descuento)[^\d\n]{0,25}$/i.test(q.slice(Math.max(0,m.index-45),m.index)))continue;
+  const v=xamt((m[2]||m[3]).replace(/[.,]+$/,""));if(!(v>0&&v<=AMX))continue;let c=m[1]||m[4];
+  if(c==="$"){const x=q.slice(m.index+m[0].length).match(new RegExp("^\\s*("+SHk+")\\b"))||q.slice(0,m.index).match(new RegExp("\\b("+SHk+")\\s*$"));c=x?x[1]:["USD","COP","MXN","CLP","ARS","CAD"].includes(S.cur)?S.cur:"USD"}
+  else c=SHs[c]===""?voPes()||S.cur:SHs[c]||c;
+  return{v,c,i:m.index+m[0].length}}
+ return null}
+// Lee un mensaje del banco, un comprobante o una frase. Devuelve {a,d,n,t,c,s,g,ac,fx}.
+function shMsg(q){q=String(q).replace(/https?:\/\/\S+/g," ").slice(0,3000).trim();const L=q.split("\n").map(x=>x.trim()).filter(Boolean),R={a:0,d:ftDate(L,d0()),n:"",t:"out",c:"",s:"",g:"",ic:"",ac:""};
+ const r=L.length>2?ftParse(q):{a:0},m=shAm(q);
+ if(r.a)Object.assign(R,{a:r.a,n:r.n,ok:r.ok});
+ else if(m){R.a=m.v;if(m.c!==S.cur){const v=fxTo(m.v,m.c);R.fx={c:m.c,v:m.v,ok:v>0};R.a=v>0?v:0}
+  if(/\b(recibiste|has recibido|recib[ií] |te (envi|transfiri|consign|deposit|pag)\w*|abono (de|por|a tu)|you received|sent you|voc[eê] recebeu|recebeu)/i.test(q))R.t="in";
+  const de=R.t==="in"?["de|from","por"]:["en|at|em|na|no","a|to|para"];
+  for(const p of de)if(!R.n)for(const z of [q.slice(m.i),q]){const x=z.match(new RegExp("(?:^|\\s)(?:"+p+")\\s+(?!(?:"+SHk+")\\b)([A-ZÁ-Ú0-9][^,;\\n]{1,60})"));if(!x)continue;
+   const n=x[1].split(/\s+(?:(?:en|a|de) (?:tu|su)|con|el|por|desde|with|on|a las|hoy|usando|com|dia|tu|su|al)\s|\.\s|\.$|\s*\*|\s+\$|\s+\d{1,2}[\/:]\d/i)[0].trim();if(/[A-Za-zÁ-ú]{2}/.test(n)){R.n=n.slice(0,60);break}}}
+ // Sin signo de moneda solo se acepta una frase corta, sin claves ni números de teléfono.
+ else if(q.length<=120&&!/\d{7,}|\b(clave|c[oó]digo|code|otp|token|senha|pin)\b/i.test(q)){const v=voParse(q);if(v.a){delete v.sv;return Object.assign(v,{d:v.d||R.d})}}
+ if(R.n){const v=voParse(R.n);if(R.t==="out"&&v.t==="out"&&v.c){R.c=v.c;R.s=v.s;R.g=v.g}}
+ return R}
+// ¿Es un mensaje largo con un monto? Así pegar un aviso del banco en Registro rápido tampoco confunde teléfonos con montos.
+const shBk=q=>q.length>60&&!!shAm(q);
+function shUse(q){const x=shMsg(q);voStop();ftStop();voSync();T="reg";CU=null;SHB=1;scrollTo(0,0);
+ const c=x.t==="out"&&x.c;F={...F,t:x.t,a:x.a?String(x.a):"",d:x.d||td(),n:x.n,s:c?x.s:"",g:c?x.g:"",dt:"",e:null,bk:0,rp:"",avp:"",ac:x.ac||F.ac};if(c)F.c=x.c;if(x.t==="in"&&x.ic)F.ic=x.ic;VZ.t="";VZ.pt="";VZ.d="";
+ const fx=fxMsg(x);if(x.a)voMsg(x.ok===0?0:1,(fx?fx+" ":"")+f("Leí: {0}. Revisa el monto y la categoría y toca Guardar movimiento.",[(x.t==="in"?"+":"")+m$(x.a),goDf(dOf(F.d)),esc(x.n)].filter(Boolean).join(" · ").replace(/\.$/,""))+(x.ok===0?" "+t("El total no cuadra con los otros números de la factura. Compáralo antes de guardar."):""));
+ else voMsg(0,fx||t("No encontré un monto en ese texto. Escríbelo abajo."));gc("/evento/captura-texto",1);R()}
+// sw.js guarda lo compartido un momento y abre la app con ?compartido=1. Aquí se lee y se borra; con PIN, después de desbloquear.
+async function shIn(){if(!window.caches)return;if(!SHQ){caches.delete(SHC).catch(()=>{});return}
+ SHQ=0;SHB=1;try{history.replaceState(null,"",location.pathname)}catch(e){}
+ let j=null,b=null;try{const c=await caches.open(SHC),r=await c.match("datos"),i=await c.match("imagen");if(r)j=await r.json();if(i)b=await i.blob()}catch(e){}
+ await caches.delete(SHC).catch(()=>{});if(LOCKED)return;
+ if(!S.done){toast(t("Primero crea tu presupuesto y después comparte otra vez."));return}
+ if(!j||Date.now()-j.ts>6e5||!b&&!j.q){SHB=0;toast(t("No llegó lo que compartiste. Inténtalo otra vez."));return}
+ if(j.n>1)toast(f("Llegaron {0} imágenes y leí solo la primera. Comparte las demás una por una.",j.n));
+ gc("/evento/compartido",1);if(b)ftRead(b);else shUse(j.q)}
+async function shPaste(){let q="";try{q=(await navigator.clipboard.readText()).trim()}catch(e){}if(LOCKED)return;if(q){shUse(q);return}
+ shTxt();voMsg(0,t("No pude pegar. Mantén presionado el campo de Registro rápido, pega el texto y toca Llenar."));R();$("#voq").focus()}
+function shTxt(){voStop();ftStop();voSync();if(T!=="reg"){T="reg";CU=null;VZ.t=""}voMsg(1,"");scrollTo(0,0);R();$("#voq").focus()}
+function micR(){if(VZ.on)MN=0;$("#mic").innerHTML=!S.done||CL.o||LOCKED?"":(MN?`<div class="mnu" id="mnu">${[["ftc","📷","Foto de factura"],["ftg","🖼️","Elegir imagen"],["pgt","📋","Pegar texto"],["esf","✏️","Escribir una frase"]].map(([a,i,n])=>`<button data-a="${a}"><span aria-hidden="true">${i}</span>${t(n)}</button>`).join("")}</div>`:"")+(VZ.on?"":`<button class="mas" data-a="mn" aria-expanded="${!!MN}" aria-controls="mnu" aria-label="${t("Más formas de registrar")}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">${MN?'<path d="M6 6l12 12M18 6L6 18"/>':'<path stroke-linejoin="round" stroke-width="2.2" d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4" stroke-width="2.2"/>'}</svg></button>`)+micB()}
+document.addEventListener("click",e=>{if(MN&&!e.target.closest("[data-a=mn]")){MN=0;micR()}});
+document.addEventListener("keydown",e=>{if(MN&&e.key==="Escape"){MN=0;micR();$("#mic .mas").focus()}});
+Object.assign(D.en,{"Más formas de registrar":"More ways to add","Pegar texto":"Paste text","Escribir una frase":"Type a phrase","Leí: {0}. Revisa el monto y la categoría y toca Guardar movimiento.":"I read: {0}. Check the amount and the category and tap Save entry.","No encontré un monto en ese texto. Escríbelo abajo.":"I couldn’t find an amount in that text. Type it below.","No vi un total: usé el primer monto que encontré. Compáralo con la imagen antes de guardar.":"I didn’t see a total, so I used the first amount I found. Check it against the image before saving.","No pude pegar. Mantén presionado el campo de Registro rápido, pega el texto y toca Llenar.":"I couldn’t paste. Press and hold the Quick entry field, paste the text and tap Fill.","Llegaron {0} imágenes y leí solo la primera. Comparte las demás una por una.":"{0} images arrived and I read only the first one. Share the others one at a time.","Primero crea tu presupuesto y después comparte otra vez.":"Create your budget first, then share again.","No llegó lo que compartiste. Inténtalo otra vez.":"What you shared didn’t arrive. Try again."});
+Object.assign(D.pt,{"Más formas de registrar":"Mais formas de registrar","Pegar texto":"Colar texto","Escribir una frase":"Escrever uma frase","Leí: {0}. Revisa el monto y la categoría y toca Guardar movimiento.":"Li: {0}. Confira o valor e a categoria e toque em salvar.","No encontré un monto en ese texto. Escríbelo abajo.":"Não encontrei um valor nesse texto. Digite-o abaixo.","No vi un total: usé el primer monto que encontré. Compáralo con la imagen antes de guardar.":"Não vi um total: usei o primeiro valor que encontrei. Compare com a imagem antes de salvar.","No pude pegar. Mantén presionado el campo de Registro rápido, pega el texto y toca Llenar.":"Não consegui colar. Pressione o campo de Registro rápido, cole o texto e toque em Preencher.","Llegaron {0} imágenes y leí solo la primera. Comparte las demás una por una.":"Chegaram {0} imagens e li só a primeira. Compartilhe as outras uma por uma.","Primero crea tu presupuesto y después comparte otra vez.":"Primeiro crie seu orçamento e depois compartilhe de novo.","No llegó lo que compartiste. Inténtalo otra vez.":"O que você compartilhou não chegou. Tente de novo."});
 
 // ===== Tendencias: últimos 6 meses hasta el mes que se ve en Resumen =====
 // "t" todas las categorías, con barras por color; "g" gastos = todo lo que sale menos ahorro (Fondo, Inversión, Liquidez); "a" ahorro; "i" ingresos; "c:id" una categoría.
@@ -1355,7 +1404,7 @@ async function lkOn(q){const k=await dkey(q.raw),id=b64(rnd(9)),iv=rnd(12),x=JSO
  if(!ok){localStorage.removeItem(VK);throw 0}
  DK=k;VID=id;VTO=1;LAC=Date.now();localStorage.removeItem(KEY);lkGood();save();avStore()}
 async function lkOff(){await VP;const x=JSON.stringify(S);localStorage.setItem(KEY,x);if(localStorage.getItem(KEY)!==x)throw 0;localStorage.removeItem(VK);DK=null;VID="";avStore()}
-function lkWipe(){try{localStorage.removeItem(VK);localStorage.removeItem(KEY);localStorage.removeItem(FK)}catch(e){}if(window.caches)caches.delete(AVC).catch(()=>{});VN++;DK=null;VID="";LOCKED=0;LS=null;lkClear();S.th="";delete document.documentElement.dataset.theme}
+function lkWipe(){try{localStorage.removeItem(VK);localStorage.removeItem(KEY);localStorage.removeItem(FK)}catch(e){}if(window.caches){caches.delete(AVC).catch(()=>{});caches.delete(SHC).catch(()=>{})}VN++;DK=null;VID="";LOCKED=0;LS=null;lkClear();S.th="";delete document.documentElement.dataset.theme}
 
 // ----- Pantallas -----
 const lkIn=(id,m,l,ac)=>`<label style="text-align:left">${l}<input id="${id}" type="password" ${m==="pin"?`inputmode="numeric" maxlength="${PINN}" autocomplete="off" style="text-align:center;letter-spacing:.5em;font-size:1.5rem"`:`maxlength="128" autocomplete="${ac||"current-password"}"`}></label>`;
@@ -1464,7 +1513,7 @@ function insBox(home){if(isApp()||(home&&S.insX&&!IQ))return"";
  <button class="pri" data-a="inst">${t(BIP?"Instalar app":INS?"Ocultar pasos":"Instalar app")}</button>${INS&&!BIP?`<ol>${insSteps().map(s=>`<li>${s}</li>`).join("")}</ol>`:""}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(navigator.vibrate)navigator.vibrate(6);if(a!=="rst")RS=0;if(a!=="tsa"&&!DU.length)tsOff();
- if(a==="tab"){T=v;CU=null;LMN="";BM=0;GOX="";GOM=0;DBX="";DBM=0;voStop();ftStop();VZ.t="";VZ.m="";VZ.un=null;VZ.op=null;VZ.d="";VZ.pt="";scrollTo(0,0)}
+ if(a==="tab"){SHB=0;T=v;CU=null;LMN="";BM=0;GOX="";GOM=0;DBX="";DBM=0;voStop();ftStop();VZ.t="";VZ.m="";VZ.un=null;VZ.op=null;VZ.d="";VZ.pt="";scrollTo(0,0)}
  else if(a==="tsa"){const fn=TS.f;if(!fn)return;voSync();tsOff();if(fn())return}
  else if(a==="cuu"){curUndo();tsOff()}
  else if(a==="hid"){S.hid=S.hid?0:1;gc("/evento/montos-"+(S.hid?"esconder":"mostrar"),1)}
@@ -1475,7 +1524,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="add"){if(amNo($("#ra")))return;const am=parseFloat($("#ra").value);if($("#rd").value&&!/^(19|20|21)\d\d-/.test($("#rd").value)){toast(t("Revisa la fecha: el año no parece correcto."));return}F.d=$("#rd").value||td();F.ac=$("#rac").value;if(F.t==="in")F.ic=$("#rci").value;if(F.t==="out"){F.c=$("#rc").value;F.s=$("#rs")?$("#rs").value:"";F.dt=$("#rt")?$("#rt").value:""}
   const o={d:F.d,ac:F.ac,ic:F.t==="in"?(F.ic||S.ic[0].id):"",t:F.t,c:F.t==="out"?F.c:"",s:F.t==="out"?F.s:"",dt:F.t==="out"?(F.dt||""):"",a:am,n:$("#rn").value.trim(),g:F.t==="out"&&(F.c==="liq"||F.c==="deuda")&&$("#rg")?$("#rg").value:""},x=F.e&&S.tx.find(y=>y.id===F.e),l0=lmLev(o.c);
   if(!x&&!DOK&&dupOf(o)){toast(t("Ya tienes un movimiento igual, con la misma fecha, monto y categoría."),"Guardar igual",()=>{const b=$('[data-a="add"]');if(b){DOK=1;try{b.click()}finally{DOK=0}}return 1});return}
-  if(x)Object.assign(x,o);else{const id=Date.now(),rp=$("#rp")?$("#rp").value:"";S.tx.push({id,...o});if(F.avp)avPaid(F.avp);if(RCF[rp]){const c={id:"r"+id,...o,f:rp};c.nx=rcNext(c,o.d);S.rec.push(c);S.tx[S.tx.length-1].r=c.id;rcRun();gc("/evento/repetir-"+rp,1)}}F.rp="";VZ.t="";VZ.m="";VZ.un=null;VZ.op=null;VZ.d="";if(VZ.pt){F.t=VZ.pt;VZ.pt=""}F.g="";LMN=o.t==="out"&&lmLev(o.c)>l0?o.c:"";F.avp="";if(F.e&&F.bk)T="his";F.bk=0;F.e=null;F.a="";F.n="";F.dt=""}
+  if(x)Object.assign(x,o);else{const id=Date.now(),rp=$("#rp")?$("#rp").value:"";S.tx.push({id,...o});if(F.avp)avPaid(F.avp);if(RCF[rp]){const c={id:"r"+id,...o,f:rp};c.nx=rcNext(c,o.d);S.rec.push(c);S.tx[S.tx.length-1].r=c.id;rcRun();gc("/evento/repetir-"+rp,1)}}F.rp="";VZ.t="";VZ.m="";VZ.un=null;VZ.op=null;VZ.d="";if(VZ.pt){F.t=VZ.pt;VZ.pt=""}F.g="";LMN=o.t==="out"&&lmLev(o.c)>l0?o.c:"";F.avp="";if(F.e&&F.bk)T="his";F.bk=0;F.e=null;F.a="";F.n="";F.dt="";SHB=0}
  else if(a==="del"){voSync();txDel(v);if(String(F.e)===v){F.e=null;F.a="";F.n="";F.dt=""}}
  else if(a==="ed"){const x=S.tx.find(y=>String(y.id)===v);if(!x)return;ftStop();VZ.t="";VZ.m="";VZ.un=null;VZ.op=null;VZ.d="";VZ.pt="";F={t:x.t,ac:x.ac||"",ic:x.ic||"",c:x.c||F.c,s:x.s||"",dt:x.dt||"",g:x.g||"",d:x.d,a:String(r2(x.a)),n:x.n||"",e:x.id,cv:F.cv,bk:T==="his"?1:0};T="reg";M=x.d.slice(0,7);scrollTo(0,0)}
  else if(a==="cx"){if(F.bk)T="his";F={t:F.t,ac:F.ac,ic:F.ic,c:F.c,s:"",dt:"",d:"",a:"",n:"",cv:F.cv}}
@@ -1554,7 +1603,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="ftx"){voSync();ftStop()}
  else if(a==="vod"){voUndo()}
  else if(a==="voc"){const o=VZ.op;if(o&&o.L.some(x=>x[0]===v)){voSync();cfDo([o.k==="cat"?{...o.x,c:v}:{k:o.k,to:v}],[],o.un)}return}
- else if(a==="vou"){voUse($("#voq").value);return}
+ else if(a==="vou"){const q=$("#voq").value;if(T==="reg"&&!F.e&&shBk(q))shUse(q);else voUse(q);return}
+ else if(a==="mn"){MN=MN?0:1;micR();return}
+ else if(a==="pgt"){shPaste();return}
+ else if(a==="esf"){shTxt();return}
  else if(a==="rcx"){S.rec=S.rec.filter(x=>x.id!==v)}
  else if(a==="rco"){S.recX=[]}
  else if(a==="tnk"){TN.c=v;TN.u=1;R();return}
@@ -1591,7 +1643,7 @@ document.addEventListener("change",e=>{const el=e.target;
  else{const a=k.split(".");let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;if(a[0]==="p")S.pre="x";if(a[0]==="ic")o.d=0}
  save();RL(el);if(k.startsWith("pay.")||k==="rv")setTimeout(avEval,0)});
 // Pide al navegador no borrar estos datos por falta de espacio. Firefox muestra una pregunta, así que ahí no se pide.
-function boot(){rcRun();R();
+function boot(){rcRun();R();shIn();
  if(S.done&&navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});
  if(!TODO_GRATIS&&S.lic)chk(S.lic).then(ty=>{if(LOCKED)return;if(ty&&!S.licT){S.licT=ty;S.licAt=S.licAt||Date.now();save()}PRO=licOk(ty)?1:0;if(ty&&!PRO)LM=4;R()})}
 if(LOCKED)R();else boot();
@@ -1602,7 +1654,7 @@ if(VQ||IQ)try{history.replaceState(null,"",location.pathname+location.hash)}catc
 // Actualización automática: al volver a abrir la app se busca la versión nueva y, si hay, se recarga sola.
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
  const hadCtl=!!navigator.serviceWorker.controller;let reg=null,upd=0,lastChk=0;
- const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+ const busy=()=>{const a=document.activeElement;return FT.on||SHB||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
  const reload=()=>{if(busy()||LS&&LS.st==="code"){upd=1;return}upd=0;VP.then(()=>location.reload())};
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadCtl)reload()});
  const check=()=>{if(reg&&navigator.onLine&&Date.now()-lastChk>15e3){lastChk=Date.now();reg.update().catch(()=>{})}};

@@ -1,12 +1,14 @@
 // Cuentas Claras: service worker para instalar la app y usarla sin conexión.
 // Sube VERSION cada vez que publiques cambios: así la app instalada se actualiza sola al volver a abrirla.
-const VERSION = "cc-v39";
+const VERSION = "cc-v40";
 const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "qrcode.js", "fuentes/bricolage-600.woff2", "fuentes/bricolage-700.woff2"];
 // Caché aparte con los recordatorios de pago; no se borra al actualizar.
 const AVISOS = "cc-avisos";
 // Lector de facturas (carpeta lector/, unos 6 MB): se guarda al usarlo por primera vez y no se borra al actualizar.
 // Si cambias un archivo de lector/, cambia este nombre.
 const LECTOR = "cc-lector-1";
+// Lo que llega del menú Compartir espera aquí hasta que la app lo lee y lo borra (shIn en app.js).
+const COMPARTIDO = "cc-compartir";
 
 // Se descarga todo o nada, para que la página y su código sean siempre de la misma versión.
 // ?v= evita que un servidor intermedio entregue un archivo de la versión anterior.
@@ -19,7 +21,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AVISOS && k !== LECTOR).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AVISOS && k !== LECTOR && k !== COMPARTIDO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -27,8 +29,12 @@ const guardado = k => caches.open(VERSION).then(c => c.match(k));
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (req.method === "POST" && req.mode === "navigate" && url.origin === location.origin && url.pathname.endsWith("/compartir")) {
+    e.respondWith(recibir(req).catch(() => {}).then(() => Response.redirect("./?compartido=1", 303)));
+    return;
+  }
+  if (req.method !== "GET") return;
 
   if (req.mode === "navigate") {
     // La app abre siempre desde la copia guardada, sin esperar a la red: con wifi sin datos o señal muy débil
@@ -57,6 +63,16 @@ self.addEventListener("fetch", e => {
   }
   // Tasas de cambio y TradingView van siempre directo a la red (datos en vivo).
 });
+
+// Guarda en el teléfono el texto o la primera imagen que se compartió. No sale a la red.
+async function recibir(req) {
+  await caches.delete(COMPARTIDO);
+  const d = await req.formData(), fotos = d.getAll("fotos").filter(x => x.size && /^image\//.test(x.type));
+  const q = ["titulo", "texto", "enlace"].map(k => String(d.get(k) || "").trim()).filter((x, i, a) => x && a.indexOf(x) === i).join("\n").slice(0, 5000);
+  const c = await caches.open(COMPARTIDO);
+  if (fotos[0]) await c.put("imagen", new Response(fotos[0], { headers: { "Content-Type": fotos[0].type } }));
+  await c.put("datos", new Response(JSON.stringify({ ts: Date.now(), q, n: fotos.length })));
+}
 
 // ----- Recordatorios de pago -----
 // Al tocar un aviso se abre la app (o se trae al frente si ya estaba abierta).
