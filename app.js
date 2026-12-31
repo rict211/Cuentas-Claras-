@@ -7,7 +7,7 @@ const D={en:{
 "Diezmo":"Tithe","Dar":"Giving","Fondo de emergencia":"Emergency fund","Inversión":"Investing","Deudas":"Debt","Gastos fijos":"Fixed expenses","Formación":"Learning","Ocio":"Leisure","Liquidez":"Cash on hand",
 "Lo primero que apartas":"What you set aside first","Ofrendas y ayuda a otros":"Gifts and help for others","Tu red de seguridad":"Your safety net","Largo plazo: acciones, ETFs, BTC":"Long term: stocks, ETFs, BTC","Cuotas para quedar en cero":"Payments to reach zero","Vivienda, comida, servicios":"Housing, food, utilities","Cursos y libros":"Courses and books","Disfrutar sin culpa":"Enjoy it guilt-free","Efectivo disponible":"Cash available",
 "Con deuda":"With debt","Sin deuda":"Debt-free","Equilibrado":"Balanced","Personalizado":"Custom",
-"Tu ingreso, repartido":"Your income, split","Esconder montos":"Hide amounts","Mostrar montos":"Show amounts","Registrado":"Recorded","Asignado":"Assigned","Sin asignar":"Unassigned","Plan contra realidad":"Plan vs. actual","{0} de {1}":"{0} of {1}",
+"Tu ingreso, repartido":"Your income, split","Esconder montos":"Hide amounts","Apariencia":"Appearance","Claro":"Light","Oscuro":"Dark","Automático":"Auto","Automático usa el modo claro u oscuro de tu teléfono.":"Auto follows your phone’s light or dark mode.","Cambiar a modo claro":"Switch to light mode","Cambiar a modo oscuro":"Switch to dark mode","Mostrar montos":"Show amounts","Registrado":"Recorded","Asignado":"Assigned","Sin asignar":"Unassigned","Plan contra realidad":"Plan vs. actual","{0} de {1}":"{0} of {1}",
 "Meta cumplida":"Goal met","Faltan {0}":"{0} to go","Te quedan {0}":"{0} left","Excedido por {0}":"Over by {0}",
 "Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Your percentages add up to {0}. Adjust them in Settings to reach 100%.",
 "Empecemos":"Let’s start","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Your budget is stored only on this device. Pick your language, currency, monthly income and a starting point.",
@@ -40,7 +40,7 @@ pt:{
 "Diezmo":"Dízimo","Dar":"Doar","Fondo de emergencia":"Fundo de emergência","Inversión":"Investimento","Deudas":"Dívidas","Gastos fijos":"Gastos fixos","Formación":"Formação","Ocio":"Lazer","Liquidez":"Liquidez",
 "Lo primero que apartas":"O primeiro que você separa","Ofrendas y ayuda a otros":"Ofertas e ajuda a outros","Tu red de seguridad":"Sua rede de segurança","Largo plazo: acciones, ETFs, BTC":"Longo prazo: ações, ETFs, BTC","Cuotas para quedar en cero":"Parcelas para zerar","Vivienda, comida, servicios":"Moradia, comida, contas","Cursos y libros":"Cursos e livros","Disfrutar sin culpa":"Aproveitar sem culpa","Efectivo disponible":"Dinheiro disponível",
 "Con deuda":"Com dívida","Sin deuda":"Sem dívida","Equilibrado":"Equilibrado","Personalizado":"Personalizado",
-"Tu ingreso, repartido":"Sua renda, dividida","Esconder montos":"Ocultar valores","Mostrar montos":"Mostrar valores","Registrado":"Registrado","Asignado":"Atribuído","Sin asignar":"Não atribuído","Plan contra realidad":"Plano vs. realidade","{0} de {1}":"{0} de {1}",
+"Tu ingreso, repartido":"Sua renda, dividida","Esconder montos":"Ocultar valores","Apariencia":"Aparência","Claro":"Claro","Oscuro":"Escuro","Automático":"Automático","Automático usa el modo claro u oscuro de tu teléfono.":"O automático segue o modo claro ou escuro do seu celular.","Cambiar a modo claro":"Mudar para o modo claro","Cambiar a modo oscuro":"Mudar para o modo escuro","Mostrar montos":"Mostrar valores","Registrado":"Registrado","Asignado":"Atribuído","Sin asignar":"Não atribuído","Plan contra realidad":"Plano vs. realidade","{0} de {1}":"{0} de {1}",
 "Meta cumplida":"Meta cumprida","Faltan {0}":"Faltam {0}","Te quedan {0}":"Restam {0}","Excedido por {0}":"Excedido em {0}",
 "Tus porcentajes suman {0}. Ajústalos en Ajustes para que sumen 100%.":"Suas porcentagens somam {0}. Ajuste-as em Ajustes para chegar a 100%.",
 "Empecemos":"Vamos começar","Tu presupuesto se guarda solo en este dispositivo. Elige tu idioma, tu moneda, tu ingreso mensual y un punto de partida.":"Seu orçamento fica salvo apenas neste dispositivo. Escolha idioma, moeda, renda mensal e um ponto de partida.",
@@ -105,7 +105,10 @@ const save=()=>{if(LOCKED)return;try{if(!vSame()){location.reload();return}if(DK
 // Todo gratis: todas las funciones desbloqueadas. Para volver al modelo Pro, pon TODO_GRATIS=0.
 const TODO_GRATIS=0;
 let LM=0,PRO=TODO_GRATIS,OP={},CL={o:0,t:"",e:""},T="res",M=td().slice(0,7),F={t:"out",c:"fijos",s:"",d:"",a:"",n:""},NOTE=0,RS=0,LV=0;
-if(S.th)document.documentElement.dataset.theme=S.th;
+// Tema: S.th es "light", "dark" o "" (automático, sigue al teléfono). Los colores están en index.html; thSet aplica el tema y el color de la barra del sistema.
+const DKM=matchMedia("(prefers-color-scheme: dark)"),dk=()=>S.th==="dark"||S.th!=="light"&&DKM.matches;
+function thSet(){const e=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(S.th)e.dataset.theme=S.th;else delete e.dataset.theme;if(m)m.content=dk()?"#0e1714":"#0f5b4a"}
+thSet();
 const t=k=>(D[S.lang]&&D[S.lang][k])||k;
 const f=(k,...a)=>t(k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const FM={};
@@ -113,6 +116,10 @@ const fm=c=>{const k=S.lang+c;return FM[k]=FM[k]||new Intl.NumberFormat(S.lang,{
 const MASK="••••••",m$=x=>S.hid?MASK:fm(S.cur).format(x||0);
 const bigM=x=>{const v=m$(x);return S.hid?v:v.replace(/[^\d\s.,\u00a0\u202f\u2212+-]+/g,c=>`<span class="cu">${c}</span>`)};
 const EYE=h=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${h?'<path d="M4 4l16 16"/>':""}</svg>`;
+const THI=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>':'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>'}</svg>`;
+// Botón rápido del Resumen: pasa al tema contrario del que se ve. En Ajustes están las tres opciones.
+const thBtn=()=>{const l=t(dk()?"Cambiar a modo claro":"Cambiar a modo oscuro");return `<button class="eye" data-a="th" data-v="${dk()?"light":"dark"}" aria-label="${l}" title="${l}">${THI(!dk())}</button>`};
+const thAju=()=>`<div class="tha"><b id="thl">${t("Apariencia")}</b><div class="seg" role="group" aria-labelledby="thl">${[["light","Claro",THI(0)],["dark","Oscuro",THI(1)],["","Automático",""]].map(([v,n,i])=>`<button data-a="th" data-v="${v}" class="${(S.th||"")===v?"on":""}" aria-pressed="${(S.th||"")===v}">${i}${t(n)}</button>`).join("")}</div><small>${t("Automático usa el modo claro u oscuro de tu teléfono.")}</small></div>`;
 const conv=(x,a,b)=>x/(S.rt.r[a]||1)*(S.rt.r[b]||1);
 // Cambio de moneda principal: convierte todos los montos guardados con la tasa del momento y deja deshacer.
 let CU=null;const CU0=["COP","CLP"];
@@ -150,7 +157,7 @@ function vRes(){
  if(!S.done)return hello()+insBox(1)+setup();
  const mt=S.tx.filter(inM),inc=suA(mt.filter(x=>x.t==="in")),out=suA(mt.filter(x=>x.t==="out")),base=inc||S.inc,act=S.cats.filter(c=>p[c.id]>0);
  const alt=S.cur2&&S.cur2!==S.cur?`<small>≈ ${S.hid?MASK:fm(S.cur2).format(conv(base,S.cur,S.cur2))}</small>`:"";
- let h=insBox(1)+nav+hyRes()+pyRes()+rcRes()+sgRes()+lmRes()+avRes()+tkRes()+bkRes()+`<div class="hero"><small>${t("Tu ingreso, repartido")}</small><div class="hbg"><div class="big${m$(base).length>13?" sm":""}">${bigM(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
+ let h=insBox(1)+nav+hyRes()+pyRes()+rcRes()+sgRes()+lmRes()+avRes()+tkRes()+bkRes()+`<div class="hero"><div class="hth"><small>${t("Tu ingreso, repartido")}</small>${thBtn()}</div><div class="hbg"><div class="big${m$(base).length>13?" sm":""}">${bigM(base)}</div><button class="eye" data-a="hid" aria-pressed="${S.hid?"true":"false"}" aria-label="${t(S.hid?"Mostrar montos":"Esconder montos")}" title="${t(S.hid?"Mostrar montos":"Esconder montos")}">${EYE(S.hid)}</button></div>${alt}
  <div class="split" role="img">${act.map(c=>`<i style="flex:${p[c.id]};background:${c.col}"></i>`).join("")}</div>
  <div class="leg">${act.map(c=>`<span><b style="background:${c.col}"></b>${nm(c)} ${pc(p[c.id])}</span>`).join("")}</div>
  <div class="kv"><div><small>${t("Registrado")}</small>${m$(inc)}</div><div><small>${t("Asignado")}</small>${m$(out)}</div><div><small>${t("Sin asignar")}</small><span class="${base-out<0?"neg":""}">${m$(base-out)}</span></div></div></div>${incS(mt)}${tnRes()}<h3>${t("Plan contra realidad")}</h3>`;
@@ -324,7 +331,6 @@ let LT=0,LB=0;
 const RSRC=[["https://api.coinbase.com/v2/exchange-rates?currency=USD",j=>j&&j.data&&j.data.rates],["https://open.er-api.com/v6/latest/USD",j=>j&&j.rates]];
 const rtTxt=()=>S.rt.ts?f("Tasas en vivo, actualizadas: {0}",new Date(S.rt.ts).toLocaleString(S.lang,{dateStyle:"short",timeStyle:"short"})):f("Tasas de referencia aproximadas del {0}. Edítalas a mano o intenta actualizarlas.",S.rt.d);
 const rtMsg=()=>LV===2?`<span class="warn">${t(S.rt.ts?"Sin conexión: se usan las últimas tasas guardadas.":"No se pudo conectar a las tasas en vivo desde esta página. Edita las tasas a mano.")}</span>`:"";
-const dk=()=>S.th?S.th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
 async function live(){if(LB)return;LB=1;LT=Date.now();
  for(const [u,g] of RSRC){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8e3),r=await fetch(u,{signal:ac.signal,cache:"no-store"});clearTimeout(tm);if(!r.ok)continue;
   const x=g(await r.json());if(!x)continue;let n=0;
@@ -343,12 +349,14 @@ function tvMount(){const w=$("#tvq");if(!w)return;const A=F.cv,k=A.f+A.o+S.lang+
  c.src="https://www.tradingview-widget.com/embed-widget/mini-symbol-overview/?locale="+({es:"es",en:"en",pt:"br"}[S.lang]||"es")+"#"+encodeURIComponent(JSON.stringify({symbol:"FX_IDC:"+A.f+A.o,width:"100%",height:220,dateRange:"1D",colorTheme:dk()?"dark":"light",isTransparent:true,autosize:false,chartOnly:false,noTimeScale:false}));w.appendChild(c)}
 setInterval(autoLive,6e4);
 document.addEventListener("visibilitychange",autoLive);
+// En automático, si el teléfono cambia de modo con la app abierta: solo se actualiza lo que no depende del CSS, sin redibujar para no perder lo que se esté escribiendo.
+DKM.addEventListener("change",()=>{thSet();if(S.th)return;tvMount();const b=$(".hth .eye");if(b)b.outerHTML=thBtn()});
 function cvr(){const A=F.cv,e=$("#cvr");if(!e)return;e.textContent=fm(A.o).format(conv(A.a,A.f,A.o));$("#cvx").textContent="1 "+A.f+" = "+conv(1,A.f,A.o).toLocaleString(S.lang,{maximumFractionDigits:4})+" "+A.o}
 
 function vAju(){
  const p=eff(),tot=Object.values(p).reduce((a,b)=>a+b,0);
  const num=(k,v,l)=>`<label>${l}<input type="number" inputmode="decimal" data-k="${k}" value="${v||""}" placeholder="0"></label>`;
- return `<h2>${t("Ajustes")}</h2>${voBox()}${insBox(0)}${TODO_GRATIS?"":`<button class="plancard" data-a="plan"><span>${PRO?"⭐ Pro":t("Gratis")}</span><b>${PRO?proName():t("Ver planes")} ›</b></button>`}
+ return `<h2>${t("Ajustes")}</h2>${voBox()}${thAju()}${insBox(0)}${TODO_GRATIS?"":`<button class="plancard" data-a="plan"><span>${PRO?"⭐ Pro":t("Gratis")}</span><b>${PRO?proName():t("Ver planes")} ›</b></button>`}
  <details data-s="l" ${OP.l?"open":""}><summary>${t("Idioma y divisas")}</summary><div>
  <label>${t("Idioma")}<select data-k="lang">${langOpts()}</select></label>
  <label>${t("Moneda")}<select data-k="cur">${curOpts(S.cur)}</select></label>${cuMsg()}
@@ -363,7 +371,7 @@ function vAju(){
  <label class="chk"><input type="checkbox" data-k="fOn" ${S.fOn?"checked":""}>${t("Gastos fijos como monto fijo; la liquidez recibe lo que sobra")}</label>
  ${S.fOn?num("fix",S.fix,t("Monto de gastos fijos")):""}</div></details>
  <details data-s="c" ${OP.c?"open":""}><summary>${t("Categorías y subcategorías")}</summary><div>
- ${S.cats.map(c=>`<div class="cg"><div class="rh"><b style="color:${c.col}">${nm(c)}</b>${c.d?"":`<button data-a="dc" data-v="${c.id}" aria-label="${t("Borrar")}">×</button>`}</div>
+ ${S.cats.map(c=>`<div class="cg"><div class="rh"><b class="cn" style="--c:${c.col}">${nm(c)}</b>${c.d?"":`<button data-a="dc" data-v="${c.id}" aria-label="${t("Borrar")}">×</button>`}</div>
  <div class="chips">${c.sub.map((s,i)=>`<span>${esc(s)}${((c.sn&&c.sn[s])||[]).map((x,j)=>` (${esc(x)}<button data-a="dn" data-v="${c.id}|${i}|${j}" aria-label="${t("Borrar")}">×</button>)`).join("")}<button data-a="ds" data-v="${c.id}|${i}" aria-label="${t("Borrar")}">×</button></span>`).join("")}</div>
  <div class="add"><input id="ns_${c.id}" maxlength="60" placeholder="${t("Ej.: Servicios públicos (energía) (agua)")}"><button class="sec" data-a="as" data-v="${c.id}">${t("Agregar")}</button></div></div>`).join("")}
  <h3>${t("Nueva categoría")}</h3><div class="add"><input id="nc" maxlength="30" placeholder="${t("Nueva categoría")}"><select id="nt" style="margin:0;width:auto"><option value="m">${t("Meta")}</option><option value="l">${t("Límite")}</option></select><button class="sec" data-a="ac">${t("Agregar")}</button></div></div></details>
@@ -384,7 +392,6 @@ function vAju(){
  <button class="sec" data-a="xtpl">${t("Descargar plantilla de Excel")}</button><button class="sec" data-a="xexp">${t("Exportar mi presupuesto (Excel)")}</button><button class="sec" data-a="ximp">${t("Importar desde Excel")}</button>
  ${XM?`<p class="okt" role="status">${esc(XM)}</p>`:""}${XF&&!XF.bk&&xShareOk()?`<button class="sec" data-a="xsh">${f("Compartir {0}",esc(XF.name))}</button>`:""}${XU?`<button class="sec" data-a="xun">${t("Deshacer importación")}</button>`:""}
  <p class="mut"><small>${t("El Excel exportado se puede importar de nuevo. Al importar se reemplazan tus movimientos actuales.")}</small></p>
- <button class="sec" data-a="th">${f("Tema: {0}",t(S.th==="light"?"claro":S.th==="dark"?"oscuro":"automático"))}</button>
  <button class="sec" data-a="rst" style="color:var(--bad)">${RS?t("¿Seguro? Toca otra vez para borrar todo"):t("Borrar todos mis datos")}</button></div></details>
  <div class="about"><div class="logo sm"><img src="icon-512.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></div><div><b>Mis Cuentas Claras</b><small>v1.0 · ${t("Tus datos son tuyos")}</small></div></div>
  <p class="mut" style="margin-top:14px"><small>${t("Orientación general, no asesoría financiera personalizada.")}</small></p>`}
@@ -975,17 +982,16 @@ function cfDo(ops,no,prev){voSync();VZ.t="";const J=()=>Object.fromEntries(CFK.m
   else if(k==="set"){if(o.c&&cat(o.c))pon(o.c,o);else pide("cat","¿Para cuál categoría? Dila o elige:",S.cats.map(c=>[c.id,nm(c)]),o)}}
  if(no.length)B.unshift(()=>f("No entendí: {0}.",no.map(x=>"«"+esc(x)+"»").join(", ")));
  if(pc_&&!Q){const s=Object.values(eff()).reduce((a,b)=>a+b,0);if(Math.abs(s-100)>.05)B.push(()=>f("Tus porcentajes suman {0}. Ajústalos para que sumen 100 %.",pc(s)))}
- if(nv)T="aju";cfTh();tsOff();save();gc("/evento/ajustes-voz",1);
+ if(nv)T="aju";thSet();tsOff();save();gc("/evento/ajustes-voz",1);
  // Una respuesta a «¿para cuál categoría?» se deshace junto con lo que se dijo antes.
  const fin=J(),b=prev?prev.ini:ini,hubo=CFK.some(k=>b[k]!==fin[k])||cu||prev&&prev.cu,un=hubo?{cf:1,ini:b,fin,cu:cu||prev&&prev.cu||null,cur:S.cur,a:prev?prev.a:a0,b:F.a}:null,mA=A.map(x=>x()),mB=B.map(x=>x());
  if(!mA.length&&!mB.length)mA.push(t("Listo: estás en Ajustes."));
  if(mA.length){voMsg(1,mA.join("<br>"),un);VZ.w=mB.join("<br>")}else voMsg(0,mB.join("<br>"),un);
  if(Q)VZ.op={...Q,un};if(nv)scrollTo(0,0);R()}
-const cfTh=()=>{if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme};
 // Vuelve atrás solo lo que cambió la voz; lo que la persona tocó a mano después se respeta.
 function cfUndo(u){voSync();if(S.cur!==u.cur||u.cu&&CU!==u.cu){voMsg(0,t("Ya cambiaste la moneda después: corrígelo en Ajustes."));return}
  const L=CFK.filter(k=>u.ini[k]!==u.fin[k]&&JSON.stringify(S[k])===u.fin[k]);if(u.cu){if(F.a===u.b)F.a=u.a;curUndo()}
- L.forEach(k=>{if(u.ini[k]===undefined)delete S[k];else S[k]=JSON.parse(u.ini[k])});if(!cat(F.c)){F.c=S.cats[0].id;F.s=""}cfTh();tsOff();setTimeout(avEval,0);voMsg(1,t("Listo: todo quedó como estaba."))}
+ L.forEach(k=>{if(u.ini[k]===undefined)delete S[k];else S[k]=JSON.parse(u.ini[k])});if(!cat(F.c)){F.c=S.cats[0].id;F.s=""}thSet();tsOff();setTimeout(avEval,0);voMsg(1,t("Listo: todo quedó como estaba."))}
 function voUse(q){voSync();const cf=cfParse(q,VZ.op,T==="aju");if(cf){cfDo(cf.ops,cf.no,VZ.op&&VZ.op.un);return}VZ.t=q;
  // Un gasto o ingreso dictado en Ajustes se anota en Registrar.
  if(T==="aju"&&voParse(q,null,F.t).a)T="reg";
@@ -1214,7 +1220,7 @@ function bkRead(x){BU=null;BR=null;BE=null;let r=null;try{r=JSON.parse(String(x)
  if(bkOk(r)){BR=r;BM=0}else BM=[0,t("Esto no es una copia de Mis Cuentas Claras, o está incompleta.")]}
 // Si la copia no trae licencia, se conserva la de este dispositivo.
 function bkApply(r){const l=S.lic?{lic:S.lic,licT:S.licT,licAt:S.licAt}:{};S=Object.assign(fresh(),r);if(!S.lic)Object.assign(S,l);rcRun();
- CU=null;XU=null;LMN="";if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;
+ CU=null;XU=null;LMN="";thSet();
  if(!TODO_GRATIS){PRO=0;if(S.lic)chk(S.lic).then(ty=>{PRO=licOk(ty)?1:0;R()})}setTimeout(avEval,0)}
 function bkPick(){lkHold();BE=null;const i=document.createElement("input");i.type="file";i.accept=".xlsx,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/comma-separated-values,text/plain,application/json";i.style.display="none";document.body.appendChild(i);
  i.addEventListener("change",async()=>{const fl=i.files[0];i.remove();if(!fl)return;let x="",hoja=0;
@@ -1392,7 +1398,7 @@ async function lkOpen(raw){await VP;const v=vRead(),k=await dkey(raw),r=JSON.par
  S=Object.assign(fresh(),r);DK=k;VID=v.id;VTO=+v.to||0;LOCKED=0;LS=null;LAC=Date.now();lkGood();
  // Solo queda aquí una copia sin cifrar si se cerró la app justo al activar el bloqueo.
  try{localStorage.removeItem(KEY)}catch(e){}
- if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme;boot();setTimeout(avEval,0)}
+ thSet();boot();setTimeout(avEval,0)}
 // Al bloquear se borra de la memoria todo lo que tenga datos de la persona.
 function lkClear(){const l=S.lang,h=S.th;voStop();ftStop();S=fresh();S.lang=l;S.th=h;PRO=TODO_GRATIS;LM=0;OP={};CL={o:0,t:"",e:""};T="res";M=td().slice(0,7);F={t:"out",c:"fijos",s:"",d:"",a:"",n:""};
  tsOff();CU=XU=XF=BR=BU=BE=null;BM=0;XM=LMN=GOX=DBX=SGM="";NOTE=RS=0;Object.assign(VZ,{t:"",m:"",ok:0,d:"",pt:"",un:null});Object.assign(H,{q:"",t:"",m:"",c:"",n:HN});Object.assign(TN,{c:"t",m:"",u:0})}
@@ -1404,7 +1410,7 @@ async function lkOn(q){const k=await dkey(q.raw),id=b64(rnd(9)),iv=rnd(12),x=JSO
  if(!ok){localStorage.removeItem(VK);throw 0}
  DK=k;VID=id;VTO=1;LAC=Date.now();localStorage.removeItem(KEY);lkGood();save();avStore()}
 async function lkOff(){await VP;const x=JSON.stringify(S);localStorage.setItem(KEY,x);if(localStorage.getItem(KEY)!==x)throw 0;localStorage.removeItem(VK);DK=null;VID="";avStore()}
-function lkWipe(){try{localStorage.removeItem(VK);localStorage.removeItem(KEY);localStorage.removeItem(FK)}catch(e){}if(window.caches){caches.delete(AVC).catch(()=>{});caches.delete(SHC).catch(()=>{})}VN++;DK=null;VID="";LOCKED=0;LS=null;lkClear();S.th="";delete document.documentElement.dataset.theme}
+function lkWipe(){try{localStorage.removeItem(VK);localStorage.removeItem(KEY);localStorage.removeItem(FK)}catch(e){}if(window.caches){caches.delete(AVC).catch(()=>{});caches.delete(SHC).catch(()=>{})}VN++;DK=null;VID="";LOCKED=0;LS=null;lkClear();S.th="";thSet()}
 
 // ----- Pantallas -----
 const lkIn=(id,m,l,ac)=>`<label style="text-align:left">${l}<input id="${id}" type="password" ${m==="pin"?`inputmode="numeric" maxlength="${PINN}" autocomplete="off" style="text-align:center;letter-spacing:.5em;font-size:1.5rem"`:`maxlength="128" autocomplete="${ac||"current-password"}"`}></label>`;
@@ -1619,7 +1625,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a==="ximp"){XM="";xPick();return}
  else if(a==="xsh"){xShare();return}
  else if(a==="xun"){if(XU){tsOff();S.tx=XU;XU=null;XM=t("Se restauraron tus movimientos anteriores.")}}
- else if(a==="th"){S.th=S.th===""?"light":S.th==="light"?"dark":"";if(S.th)document.documentElement.dataset.theme=S.th;else delete document.documentElement.dataset.theme}
+ else if(a==="th"){S.th=v==="light"||v==="dark"?v:"";thSet();gc("/evento/tema-"+(S.th||"auto"),1)}
  else if(a==="rst"){if(!RS){RS=1;R();return}lkWipe()}
  save();R()});
 

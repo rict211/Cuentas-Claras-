@@ -335,5 +335,17 @@ prueba("el botón de cámara ofrece foto, imagen, pegar y escribir desde cualqui
   await p.click("[data-a=tab][data-v=met]"); await p.click("#mic .mas"); await p.click("[data-a=esf]"); assert.equal(await p.evaluate(() => document.activeElement.id), "voq");
   await p.click("[data-a=tab][data-v=his]"); await p.click("#mic .mas"); await factura(p, "factura-nitida.jpg"); assert.match(await leida(p), /48\D?750/);
 });
+prueba("modo claro, oscuro y automático", async p => {
+  const ve = () => p.evaluate(() => [S.th, getComputedStyle(document.body).backgroundColor, document.querySelector("meta[name=theme-color]").content]);
+  const CLARO = ["rgb(241, 244, 240)", "#0f5b4a"], OSCURO = ["rgb(14, 23, 20)", "#0e1714"], op = v => p.locator(`.tha [data-v="${v}"]`);
+  await p.emulateMedia({ colorScheme: "light" }); await p.click("[data-a=tab][data-v=res]"); assert.deepEqual(await ve(), ["", ...CLARO]);
+  await p.click(".hth [data-a=th]"); assert.deepEqual(await ve(), ["dark", ...OSCURO]);
+  await p.reload(); assert.deepEqual(await ve(), ["dark", ...OSCURO], "se recuerda al volver a abrir");
+  await p.click("[data-a=tab][data-v=aju]"); assert.equal(await op("dark").getAttribute("aria-pressed"), "true");
+  await p.emulateMedia({ colorScheme: "dark" }); await op("light").click(); assert.deepEqual(await ve(), ["light", ...CLARO], "manda la elección, no el teléfono");
+  await op("").click(); assert.deepEqual(await ve(), ["", ...OSCURO]);
+  await p.click("[data-a=tab][data-v=res]"); await p.emulateMedia({ colorScheme: "light" });
+  await p.waitForFunction(() => document.querySelector(".hth [data-a=th]").dataset.v === "dark"); assert.deepEqual(await ve(), ["", ...CLARO], "sigue al teléfono");
+});
 for (const f of ["inicio", "descargar", "privacidad", "roadmap"])
   prueba(`${f}.html abre sin que sus reglas bloqueen nada`, async p => { await p.goto(`${URL_}/${f}.html`); assert.ok((await p.locator("body").innerText()).length > 100); }, { armar: false });
